@@ -1,29 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="200dp" android:height="200dp"
-    android:viewportWidth="200" android:viewportHeight="200">
-    <path android:fillColor="#00000000"
-        android:pathData="M52,70 L100,46 L148,70 L148,132 L100,156 L52,132 Z"
-        android:strokeWidth="7" android:strokeLineJoin="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient android:endX="148" android:endY="156" android:startX="52" android:startY="46" android:type="linear">
-                <item android:color="#FF4D4D" android:offset="0" />
-                <item android:color="#E50914" android:offset="0.6" />
-                <item android:color="#8F040D" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:fillColor="#00000000"
-        android:pathData="M52,70 L100,93 L148,70 M100,93 L100,156"
-        android:strokeColor="#66E50914" android:strokeWidth="3.5" android:strokeLineJoin="round" />
-    <path android:pathData="M70,128 L70,82 L83,82 L100,105 L117,82 L130,82 L130,128 L118.5,128 L118.5,101 L100,124 L81.5,101 L81.5,128 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:endX="130" android:endY="128" android:startX="70" android:startY="82" android:type="linear">
-                <item android:color="#FFFFFF" android:offset="0" />
-                <item android:color="#FF8A8F" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:fillColor="#E50914" android:pathData="M94.5,72 L108,79.5 L94.5,87 Z" />
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="160dp"
+        android:height="160dp"
+        android:gravity="center"
+        android:drawable="@drawable/ic_mbox_brand" />
+</layer-list>

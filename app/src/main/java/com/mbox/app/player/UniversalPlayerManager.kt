@@ -21,7 +21,9 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import com.mbox.app.models.PlayerConfig
+import com.mbox.app.security.CryptoPrefs
 import com.mbox.app.security.InputValidator
+import com.mbox.app.utils.DownloadsManager
 import java.net.CookieHandler
 import java.net.CookieManager
 import java.net.CookiePolicy
@@ -76,9 +78,33 @@ class UniversalPlayerManager(
         subtitleUrl: String = "",
         startPositionMs: Long = 0L,
         isLive: Boolean = false,
-        extraHeaders: Map<String, String> = emptyMap()
+        extraHeaders: Map<String, String> = emptyMap(),
+        cryptoPrefs: CryptoPrefs? = null
     ): Boolean {
         val exo = player ?: return false
+
+        // Encrypted offline vault video playback (private internal storage, AES-256-CTR).
+        if (DownloadsManager.isEncryptedUri(streamUrl)) {
+            if (cryptoPrefs == null) return false
+            val encFactory = EncryptedFileDataSource.Factory(context, cryptoPrefs)
+            val extractorsFactory = DefaultExtractorsFactory()
+                .setTsExtractorFlags(
+                    DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
+                        DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS
+                )
+                .setConstantBitrateSeekingEnabled(true)
+            val mediaItem = MediaItem.Builder()
+                .setUri(Uri.parse(streamUrl.trim()))
+                .build()
+            val mediaSource = DefaultMediaSourceFactory(encFactory, extractorsFactory)
+                .createMediaSource(mediaItem)
+            exo.setMediaSource(mediaSource)
+            if (startPositionMs > 0L) exo.seekTo(startPositionMs)
+            exo.prepare()
+            exo.playWhenReady = true
+            return true
+        }
+
         if (!InputValidator.isSafeStreamUrl(streamUrl)) return false
 
         ensureCookieHandler()

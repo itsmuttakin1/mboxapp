@@ -1,30 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Square M BOX emblem used in header / Me page -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="48dp" android:height="48dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeWidth="2.5" android:pathData="M10,10 L98,10 C102.4,10 106,13.6 106,18 L106,90 C106,94.4 102.4,98 98,98 L10,98 C5.6,98 2,94.4 2,90 L2,18 C2,13.6 5.6,10 10,10 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:endX="106" android:endY="98" android:startX="2" android:startY="10" android:type="linear">
-                <item android:color="#1C0508" android:offset="0" />
-                <item android:color="#050505" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-        <aapt:attr name="android:strokeColor">
-            <gradient android:endX="106" android:endY="98" android:startX="2" android:startY="10" android:type="linear">
-                <item android:color="#FF4D4D" android:offset="0" />
-                <item android:color="#8F040D" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M24,78 L24,32 L34,32 L54,55 L74,32 L84,32 L84,78 L74,78 L74,48 L54,71 L34,48 L34,78 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:endX="84" android:endY="78" android:startX="24" android:startY="32" android:type="linear">
-                <item android:color="#FFFFFF" android:offset="0" />
-                <item android:color="#FF8A8F" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:fillColor="#E50914" android:pathData="M49,24 L60,30 L49,36 Z" />
-</vector>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_mbox_brand"
+    android:gravity="fill" />

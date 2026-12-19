@@ -1,36 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- M BOX v2 wordmark: red box emblem + M BOX text -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="168dp" android:height="56dp"
-    android:viewportWidth="168" android:viewportHeight="56">
-    <path android:fillColor="#140507"
-        android:pathData="M6,8 L50,8 C53.3,8 56,10.7 56,14 L56,42 C56,45.3 53.3,48 50,48 L6,48 C2.7,48 0,45.3 0,42 L0,14 C0,10.7 2.7,8 6,8 Z"
-        android:strokeWidth="2">
-        <aapt:attr name="android:strokeColor">
-            <gradient android:endX="56" android:endY="48" android:startX="0" android:startY="8" android:type="linear">
-                <item android:color="#FF4D4D" android:offset="0" />
-                <item android:color="#E50914" android:offset="0.6" />
-                <item android:color="#8F040D" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M10,40 L10,17 L16,17 L28,30.5 L40,17 L46,17 L46,40 L40.2,40 L40.2,25.5 L28,38.5 L15.8,25.5 L15.8,40 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:endX="46" android:endY="40" android:startX="10" android:startY="17" android:type="linear">
-                <item android:color="#FFFFFF" android:offset="0" />
-                <item android:color="#FF8A8F" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:fillColor="#E50914" android:pathData="M25.5,12.5 L32,15.8 L25.5,19.1 Z" />
-    <!-- M -->
-    <path android:fillColor="#FFFFFF" android:pathData="M66,39 L66,18 L70.8,18 L77,29.5 L83.2,18 L88,18 L88,39 L83.6,39 L83.6,25.5 L78.6,35 L75.4,35 L70.4,25.5 L70.4,39 Z" />
-    <!-- B -->
-    <path android:fillColor="#E50914" android:pathData="M94,39 L94,18 L103.5,18 C107.2,18 109.6,19.9 109.6,23.1 C109.6,25.3 108.3,27 106.3,27.7 C108.9,28.4 110.4,30.4 110.4,33.1 C110.4,36.7 108.2,39 103.8,39 Z M98.5,26.2 L102.8,26.2 C104.4,26.2 105.3,25.3 105.3,23.9 C105.3,22.5 104.4,21.7 102.8,21.7 L98.5,21.7 Z M98.5,35.3 L103.2,35.3 C104.9,35.3 105.9,34.4 105.9,32.8 C105.9,31.2 104.9,30.3 103.2,30.3 L98.5,30.3 Z" />
-    <!-- O -->
-    <path android:fillColor="#FFFFFF" android:pathData="M121.5,39.4 C115.4,39.4 111.2,35 111.2,28.5 C111.2,22 115.4,17.6 121.5,17.6 C127.6,17.6 131.8,22 131.8,28.5 C131.8,35 127.6,39.4 121.5,39.4 Z M121.5,35.3 C124.9,35.3 127.2,32.6 127.2,28.5 C127.2,24.4 124.9,21.7 121.5,21.7 C118.1,21.7 115.8,24.4 115.8,28.5 C115.8,32.6 118.1,35.3 121.5,35.3 Z" />
-    <!-- X -->
-    <path android:fillColor="#E50914" android:pathData="M134.5,39 L142,28.3 L134.8,18 L140.2,18 L145,24.8 L149.8,18 L155.2,18 L148,28.3 L155.5,39 L150.1,39 L145,31.4 L139.9,39 Z" />
-    <path android:fillColor="#E50914" android:pathData="M66,44 L155,44 L155,46 L66,46 Z" />
-</vector>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_mbox_brand"
+    android:gravity="fill" />

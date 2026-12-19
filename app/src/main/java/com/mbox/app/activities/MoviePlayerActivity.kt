@@ -69,7 +69,7 @@ class MoviePlayerActivity : AppCompatActivity() {
     private var isUserSeeking = false
     private var currentSpeed = 1.0f
     private var activeSeason: Int = 1
-    private var activeEpisodeId: String = 
+    private var activeEpisodeId: String = ""
     private var hideControlsJob: Job? = null
     private var progressLoopJob: Job? = null
 
@@ -354,7 +354,8 @@ class MoviePlayerActivity : AppCompatActivity() {
         binding.layoutStreamError.visibility = View.GONE
         binding.progressBuffer.visibility = View.VISIBLE
 
-        if (!InputValidator.isSafeStreamUrl(url)) {
+        val isEncryptedOffline = com.mbox.app.utils.DownloadsManager.isEncryptedUri(url)
+        if (!isEncryptedOffline && !InputValidator.isSafeStreamUrl(url)) {
             showStreamError("Invalid or unsupported video URL.")
             return
         }
@@ -364,7 +365,8 @@ class MoviePlayerActivity : AppCompatActivity() {
             referer = ref,
             subtitleUrl = subtitleUrl,
             startPositionMs = startPosMs,
-            isLive = false
+            isLive = false,
+            cryptoPrefs = app.cryptoPrefs
         )
         if (!ok) {
             showStreamError("Could not initialize playback for this video.")

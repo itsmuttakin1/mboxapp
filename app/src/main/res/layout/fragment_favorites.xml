@@ -8,7 +8,7 @@
             <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_mbox_mark" />
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Vault" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="My List, playlists &amp; offline downloads" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="My List &amp; playlists" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -18,8 +18,6 @@
                 android:background="@drawable/bg_nav_selected" android:gravity="center" android:text="My List" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
             <TextView android:id="@+id/tabPlaylists" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                 android:gravity="center" android:text="Playlists" android:textColor="@color/mbox_text_muted" android:textSize="14sp" />
-            <TextView android:id="@+id/tabDownloads" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                android:gravity="center" android:text="Downloads" android:textColor="@color/mbox_text_muted" android:textSize="14sp" />
         </LinearLayout>
 
         <LinearLayout android:id="@+id/sectionMyList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
@@ -45,15 +43,6 @@
                 android:layout_marginTop="14dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
             <TextView android:id="@+id/tvEmptyPlaylists" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_margin="24dp" android:gravity="center" android:text="No playlists yet."
-                android:textColor="@color/mbox_text_muted" android:textSize="14sp" android:visibility="gone" />
-        </LinearLayout>
-
-        <LinearLayout android:id="@+id/sectionDownloads" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvDownloads" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
-            <TextView android:id="@+id/tvEmptyDownloads" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_margin="24dp" android:gravity="center"
-                android:text="No offline downloads yet. Open a movie and tap Download."
                 android:textColor="@color/mbox_text_muted" android:textSize="14sp" android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>

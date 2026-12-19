@@ -14,5 +14,15 @@
         <TextView android:id="@+id/tvRankedTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textColor="#FFFFFF" android:textSize="16sp" />
         <TextView android:id="@+id/tvRankedMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="end" android:maxLines="1" android:textColor="@color/mbox_text_muted" android:textSize="12sp" />
     </LinearLayout>
-    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_chevron_right" app:tint="@color/mbox_text_muted" />
+    <ImageButton
+        android:id="@+id/btnRankedDelete"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Delete"
+        android:padding="6dp"
+        android:src="@drawable/ic_close"
+        android:visibility="gone"
+        app:tint="#FF5252" />
+    <ImageView android:id="@+id/ivRankedChevron" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_chevron_right" app:tint="@color/mbox_text_muted" />
 </LinearLayout>

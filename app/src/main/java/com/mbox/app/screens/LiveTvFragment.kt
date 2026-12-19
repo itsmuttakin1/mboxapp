@@ -54,17 +54,16 @@ class LiveTvFragment : Fragment() {
             app.contentRepository.refreshLiveTv(force = true)
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            app.contentRepository.liveTvState.collect { state ->
-                val msg = when (state) {
-                    is ContentRepository.LiveTvState.NoKey ->
-                        "Live TV API key is not set yet.\n\nAdmin: open the admin panel → App Settings → \"M BOX App API Key\" and save the Android App key.\n\nTap here to retry."
-                    is ContentRepository.LiveTvState.Maintenance ->
-                        "🛠 ${state.message}\n\nTap here to retry."
-                    is ContentRepository.LiveTvState.PausedOrExpired ->
-                        "Live TV is unavailable.\nContact itsmuttakinofficial.pages.dev"
-                    is ContentRepository.LiveTvState.Error -> "${state.message}\n\nTap here to retry."
-                    is ContentRepository.LiveTvState.Loading -> "Loading live channels…"
-                    is ContentRepository.LiveTvState.Ready -> null
+            combine(
+                app.contentRepository.liveTvState,
+                app.contentRepository.channels
+            ) { state, channels -> state to channels }.collect { (state, channels) ->
+                val msg = when {
+                    channels.isNotEmpty() -> null
+                    state is ContentRepository.LiveTvState.Maintenance -> state.message
+                    state is ContentRepository.LiveTvState.Error -> "${state.message}\nTap to retry."
+                    state is ContentRepository.LiveTvState.Loading -> "Loading live channels…"
+                    else -> null
                 }
                 binding.tvLiveStatus.text = msg.orEmpty()
                 binding.tvLiveStatus.visibility = if (msg == null) View.GONE else View.VISIBLE

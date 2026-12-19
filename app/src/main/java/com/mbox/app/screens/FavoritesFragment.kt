@@ -17,29 +17,23 @@ import com.mbox.app.R
 import com.mbox.app.activities.LivePlayerActivity
 import com.mbox.app.activities.MainActivity
 import com.mbox.app.activities.MovieDetailActivity
-import com.mbox.app.activities.MoviePlayerActivity
 import com.mbox.app.activities.PlaylistDetailActivity
 import com.mbox.app.adapters.ChannelAdapter
 import com.mbox.app.adapters.MoviePosterAdapter
 import com.mbox.app.adapters.PlaylistAdapter
-import com.mbox.app.adapters.RankedAdapter
-import com.mbox.app.adapters.RankedItem
 import com.mbox.app.databinding.FragmentFavoritesBinding
 import com.mbox.app.utils.Constants
-import com.mbox.app.utils.DownloadsManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import java.io.File
 
-/** Vault tab: My List (favorites) + Playlists + Offline Downloads. */
+/** Vault tab: My List (favorites) + user Playlists. */
 class FavoritesFragment : Fragment() {
 
     private var _binding: FragmentFavoritesBinding? = null
     private val binding get() = _binding!!
     private lateinit var app: MBoxApplication
     private val selectedTab = MutableStateFlow(0)
-    private var downloadsAdapter: RankedAdapter? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -54,12 +48,11 @@ class FavoritesFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         app = requireActivity().application as MBoxApplication
 
-        val tabs = listOf(binding.tabMyList, binding.tabPlaylists, binding.tabDownloads)
+        val tabs = listOf(binding.tabMyList, binding.tabPlaylists)
         tabs.forEachIndexed { index, tv ->
             tv.setOnClickListener {
                 selectedTab.value = index
                 renderTabs(tabs, index)
-                if (index == 2) refreshDownloads()
             }
         }
         renderTabs(tabs, 0)
@@ -113,25 +106,6 @@ class FavoritesFragment : Fragment() {
             (activity as? MainActivity)?.navigateToSection(MainActivity.Section.PLAYLISTS)
         }
 
-        val dlAdapter = RankedAdapter { item ->
-            val download = DownloadsManager.listDownloads(app.cryptoPrefs)
-                .find { it.id == item.id } ?: return@RankedAdapter
-            val file = File(download.filePath)
-            if (!file.exists()) {
-                Toast.makeText(requireContext(), "File not found (still downloading?)", Toast.LENGTH_LONG).show()
-                return@RankedAdapter
-            }
-            startActivity(
-                Intent(requireContext(), MoviePlayerActivity::class.java)
-                    .putExtra(Constants.EXTRA_STREAM_TITLE, download.title)
-                    .putExtra(Constants.EXTRA_STREAM_URL, file.toURI().toString())
-            )
-        }
-        downloadsAdapter = dlAdapter
-        binding.rvDownloads.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvDownloads.adapter = dlAdapter
-        refreshDownloads()
-
         viewLifecycleOwner.lifecycleScope.launch {
             combine(
                 app.contentRepository.channels,
@@ -148,7 +122,7 @@ class FavoritesFragment : Fragment() {
                     },
                     favChannelIds = profile?.favoriteChannels?.filterValues { it }?.keys.orEmpty(),
                     favMovieIds = profile?.favoriteMovies?.filterValues { it }?.keys.orEmpty(),
-                    playlists = playlists
+                    playlists = playlists.filter { it.isLocal }
                 )
             }.collect { data ->
                 movieAdapter.submitList(data.favMovies, data.favMovieIds)
@@ -170,22 +144,6 @@ class FavoritesFragment : Fragment() {
         val playlists: List<com.mbox.app.models.Playlist>
     )
 
-    private fun refreshDownloads() {
-        val downloads = DownloadsManager.listDownloads(app.cryptoPrefs)
-        downloadsAdapter?.submitList(
-            downloads.map { d ->
-                val exists = File(d.filePath).exists()
-                RankedItem(
-                    id = d.id, title = d.title,
-                    meta = if (exists) "Downloaded • Tap to play offline" else "Downloading…",
-                    posterUrl = d.posterUrl, badge = "Offline", type = "download"
-                )
-            }
-        )
-        binding.tvEmptyDownloads.visibility =
-            if (downloads.isEmpty()) View.VISIBLE else View.GONE
-    }
-
     private fun renderTabs(tabs: List<TextView>, selected: Int) {
         tabs.forEachIndexed { index, tv ->
             val active = index == selected
@@ -199,12 +157,6 @@ class FavoritesFragment : Fragment() {
         }
         binding.sectionMyList.visibility = if (selected == 0) View.VISIBLE else View.GONE
         binding.sectionPlaylists.visibility = if (selected == 1) View.VISIBLE else View.GONE
-        binding.sectionDownloads.visibility = if (selected == 2) View.VISIBLE else View.GONE
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (_binding != null && selectedTab.value == 2) refreshDownloads()
     }
 
     override fun onDestroyView() {

@@ -2,7 +2,6 @@ package com.mbox.app.screens
 
 import android.content.Intent
 import android.net.Uri
-import android.view.View
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -69,14 +68,8 @@ class SettingsFragment : Fragment() {
         binding.rowMyList.setOnClickListener {
             (activity as? MainActivity)?.navigateToSection(MainActivity.Section.VAULT)
         }
-        binding.rowDownloads.setOnClickListener {
-            (activity as? MainActivity)?.navigateToSection(MainActivity.Section.VAULT)
-        }
         binding.rowNotices.setOnClickListener {
             (activity as? MainActivity)?.navigateToSection(MainActivity.Section.NOTICES)
-        }
-        binding.rowOfficialPage.setOnClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.GITHUB_RELEASES_URL)))
         }
         binding.rowReminders.setOnClickListener { showRemindersDialog() }
         refreshLocalCounts()
@@ -163,10 +156,9 @@ class SettingsFragment : Fragment() {
     }
 
     private fun refreshLocalCounts() {
-        val downloads = DownloadsManager.listDownloads(app.cryptoPrefs).size
+        val playlistsCount = app.contentRepository.playlists.value.count { it.isLocal }
         val reminders = DownloadsManager.listReminders(app.cryptoPrefs).size
-        binding.tvStatVault.text = downloads.toString()
-        binding.tvDownloadsCount.text = downloads.toString()
+        binding.tvStatVault.text = playlistsCount.toString()
         binding.tvRemindersCount.text = reminders.toString()
     }
 

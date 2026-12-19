@@ -99,19 +99,40 @@ class MainActivity : AppCompatActivity() {
 
     fun navigateToSection(section: Section) {
         currentSection = section
-        val fragment: Fragment = when (section) {
-            Section.HOME -> HomeFragment()
-            Section.EXPLORE, Section.SEARCH -> SearchFragment()
-            Section.VAULT, Section.FAVORITES -> FavoritesFragment()
-            Section.ME, Section.SETTINGS -> SettingsFragment()
-            Section.LIVE_TV -> LiveTvFragment()
-            Section.MOVIES -> MoviesFragment()
-            Section.PLAYLISTS -> PlaylistsFragment()
-            Section.NOTICES -> NoticesFragment()
+        val normalized = when (section) {
+            Section.SEARCH -> Section.EXPLORE
+            Section.FAVORITES -> Section.VAULT
+            Section.SETTINGS -> Section.ME
+            else -> section
         }
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
-            .commit()
+        val tag = "sec_${normalized.name}"
+        val fm = supportFragmentManager
+        val tx = fm.beginTransaction().setReorderingAllowed(true)
+
+        fm.fragments.forEach { f ->
+            if (f.tag != tag && !f.isHidden) {
+                tx.hide(f)
+            }
+        }
+
+        val existing = fm.findFragmentByTag(tag)
+        if (existing != null) {
+            tx.show(existing)
+        } else {
+            val fragment: Fragment = when (normalized) {
+                Section.HOME -> HomeFragment()
+                Section.EXPLORE -> SearchFragment()
+                Section.VAULT -> FavoritesFragment()
+                Section.ME -> SettingsFragment()
+                Section.LIVE_TV -> LiveTvFragment()
+                Section.MOVIES -> MoviesFragment()
+                Section.PLAYLISTS -> PlaylistsFragment()
+                Section.NOTICES -> NoticesFragment()
+                else -> HomeFragment()
+            }
+            tx.add(R.id.fragmentContainer, fragment, tag)
+        }
+        tx.commitAllowingStateLoss()
         updateBottomPill(section)
     }
 
@@ -143,10 +164,25 @@ class MainActivity : AppCompatActivity() {
 
     fun openLiveTvWithCategory(categoryId: String) {
         currentSection = Section.LIVE_TV
-        val frag = LiveTvFragment().apply { selectCategory(categoryId) }
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, frag)
-            .commit()
+        val tag = "sec_${Section.LIVE_TV.name}"
+        val fm = supportFragmentManager
+        val tx = fm.beginTransaction().setReorderingAllowed(true)
+
+        fm.fragments.forEach { f ->
+            if (f.tag != tag && !f.isHidden) {
+                tx.hide(f)
+            }
+        }
+
+        val existing = fm.findFragmentByTag(tag) as? LiveTvFragment
+        if (existing != null) {
+            existing.selectCategory(categoryId)
+            tx.show(existing)
+        } else {
+            val frag = LiveTvFragment().apply { selectCategory(categoryId) }
+            tx.add(R.id.fragmentContainer, frag, tag)
+        }
+        tx.commitAllowingStateLoss()
         updateBottomPill(Section.LIVE_TV)
     }
 

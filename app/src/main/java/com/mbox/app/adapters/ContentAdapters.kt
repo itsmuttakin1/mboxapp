@@ -417,6 +417,7 @@ data class RankedItem(
 )
 
 class RankedAdapter(
+    private val onDelete: ((RankedItem) -> Unit)? = null,
     private val onClick: (RankedItem) -> Unit
 ) : RecyclerView.Adapter<RankedAdapter.VH>() {
     private val items = mutableListOf<RankedItem>()
@@ -435,6 +436,14 @@ class RankedAdapter(
             binding.tvRankedBadge.text = item.badge
             binding.tvRankedBadge.visibility = if (item.badge.isBlank()) View.GONE else View.VISIBLE
             ImageUtils.loadRemoteImage(binding.ivRankedPoster, item.posterUrl, R.drawable.ic_movies)
+            if (onDelete != null) {
+                binding.btnRankedDelete.visibility = View.VISIBLE
+                binding.ivRankedChevron.visibility = View.GONE
+                binding.btnRankedDelete.setOnClickListener { onDelete.invoke(item) }
+            } else {
+                binding.btnRankedDelete.visibility = View.GONE
+                binding.ivRankedChevron.visibility = View.VISIBLE
+            }
             binding.root.setOnClickListener { onClick(item) }
         }
     }

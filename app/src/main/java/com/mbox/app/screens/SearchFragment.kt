@@ -26,12 +26,18 @@ import com.mbox.app.adapters.TrendingChipAdapter
 import com.mbox.app.databinding.FragmentSearchBinding
 import com.mbox.app.models.Movie
 import com.mbox.app.utils.Constants
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 
 /** Explore tab: search + Recommended + Trending Searches + ranked tabs. */
+@OptIn(FlowPreview::class)
 class SearchFragment : Fragment() {
 
     private var _binding: FragmentSearchBinding? = null
@@ -59,6 +65,7 @@ class SearchFragment : Fragment() {
         )
         binding.rvRecommended.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        binding.rvRecommended.itemAnimator = null
         binding.rvRecommended.adapter = recommendedAdapter
 
         val trendingAdapter = TrendingChipAdapter { title ->
@@ -66,14 +73,17 @@ class SearchFragment : Fragment() {
             binding.etGlobalSearch.setSelection(title.length)
         }
         binding.rvTrendingSearches.layoutManager = GridLayoutManager(requireContext(), 2)
+        binding.rvTrendingSearches.itemAnimator = null
         binding.rvTrendingSearches.adapter = trendingAdapter
 
         val rankedAdapter = RankedAdapter { item -> openRanked(item) }
         binding.rvRanked.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvRanked.itemAnimator = null
         binding.rvRanked.adapter = rankedAdapter
 
         val resultsAdapter = RankedAdapter { item -> openRanked(item) }
         binding.rvSearchResults.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvSearchResults.itemAnimator = null
         binding.rvSearchResults.adapter = resultsAdapter
 
         val tabs = listOf(
@@ -107,28 +117,30 @@ class SearchFragment : Fragment() {
             queryFlow.value = it?.toString().orEmpty().trim()
         }
 
+        val baseDataFlow = combine(
+            app.contentRepository.movies,
+            app.contentRepository.animeList,
+            app.contentRepository.channels,
+            app.contentRepository.playlists,
+            app.userRepository.userProfile,
+            tabFlow
+        ) { arr ->
+            @Suppress("UNCHECKED_CAST")
+            ExploreData(
+                movies = arr[0] as List<Movie>,
+                anime = arr[1] as List<com.mbox.app.models.AnimeSeries>,
+                channels = arr[2] as List<com.mbox.app.models.Channel>,
+                playlists = arr[3] as List<com.mbox.app.models.Playlist>,
+                favMovies = (arr[4] as? com.mbox.app.models.UserProfile)
+                    ?.favoriteMovies?.filterValues { it }?.keys.orEmpty(),
+                tab = arr[5] as String,
+                query = ""
+            )
+        }
+
+        // Default Explore content (only updates when data or tab changes, NOT on every keystroke)
         viewLifecycleOwner.lifecycleScope.launch {
-            combine(
-                app.contentRepository.movies,
-                app.contentRepository.animeList,
-                app.contentRepository.channels,
-                app.contentRepository.playlists,
-                app.userRepository.userProfile,
-                tabFlow,
-                queryFlow
-            ) { arr ->
-                @Suppress("UNCHECKED_CAST")
-                ExploreData(
-                    movies = arr[0] as List<Movie>,
-                    anime = arr[1] as List<com.mbox.app.models.AnimeSeries>,
-                    channels = arr[2] as List<com.mbox.app.models.Channel>,
-                    playlists = arr[3] as List<com.mbox.app.models.Playlist>,
-                    favMovies = (arr[4] as? com.mbox.app.models.UserProfile)
-                        ?.favoriteMovies?.filterValues { it }?.keys.orEmpty(),
-                    tab = arr[5] as String,
-                    query = arr[6] as String
-                )
-            }.collect { data ->
+            baseDataFlow.collect { data ->
                 val recommended = data.movies.filter { it.featured || it.popular }
                     .ifEmpty { data.movies.take(10) }
                 recommendedAdapter.submitList(recommended, data.favMovies)
@@ -141,20 +153,33 @@ class SearchFragment : Fragment() {
                 trendingAdapter.submitList(trendingTitles)
 
                 rankedAdapter.submitList(rankedForTab(data))
-
-                val searching = data.query.isNotBlank()
-                binding.sectionExploreDefault.visibility = if (searching) View.GONE else View.VISIBLE
-                binding.rvSearchResults.visibility = if (searching) View.VISIBLE else View.GONE
-                if (searching) {
-                    val results = searchAll(data)
-                    resultsAdapter.submitList(results)
-                    binding.tvSearchEmpty.visibility =
-                        if (results.isEmpty()) View.VISIBLE else View.GONE
-                    binding.tvSearchEmpty.text = "No results found for \"${data.query}\""
-                } else {
-                    binding.tvSearchEmpty.visibility = View.GONE
-                }
             }
+        }
+
+        // Instant background-threaded search filtering
+        viewLifecycleOwner.lifecycleScope.launch {
+            combine(
+                baseDataFlow,
+                queryFlow.debounce(100L).distinctUntilChanged()
+            ) { data, q ->
+                val trimmed = q.trim()
+                if (trimmed.isBlank()) trimmed to emptyList()
+                else trimmed to searchAll(data.copy(query = trimmed))
+            }
+                .flowOn(Dispatchers.Default)
+                .collect { (q, results) ->
+                    val searching = q.isNotBlank()
+                    binding.sectionExploreDefault.visibility = if (searching) View.GONE else View.VISIBLE
+                    binding.rvSearchResults.visibility = if (searching) View.VISIBLE else View.GONE
+                    if (searching) {
+                        resultsAdapter.submitList(results)
+                        binding.tvSearchEmpty.visibility =
+                            if (results.isEmpty()) View.VISIBLE else View.GONE
+                        binding.tvSearchEmpty.text = "No results found for \"$q\""
+                    } else {
+                        binding.tvSearchEmpty.visibility = View.GONE
+                    }
+                }
         }
     }
 
