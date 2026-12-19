@@ -389,6 +389,7 @@ class MoviePlayerActivity : AppCompatActivity() {
         val dur = exo.duration.coerceAtLeast(0L)
         val next = (exo.currentPosition + deltaMs).coerceIn(0L, if (dur > 0) dur else Long.MAX_VALUE)
         exo.seekTo(next)
+        scheduleAutoHide()
         Toast.makeText(
             this,
             if (deltaMs > 0) "+${deltaMs / 1000}s" else "${deltaMs / 1000}s",
@@ -417,6 +418,7 @@ class MoviePlayerActivity : AppCompatActivity() {
                     if (playbackState == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
                 if (playbackState == Player.STATE_READY) {
                     binding.layoutStreamError.visibility = View.GONE
+                    scheduleAutoHide()
                 }
             }
 
@@ -431,6 +433,11 @@ class MoviePlayerActivity : AppCompatActivity() {
                 binding.btnPlayPause.setImageResource(
                     if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play
                 )
+                if (isPlaying) {
+                    scheduleAutoHide()
+                } else {
+                    hideControlsJob?.cancel()
+                }
             }
 
             override fun onPlayerError(error: PlaybackException) {
