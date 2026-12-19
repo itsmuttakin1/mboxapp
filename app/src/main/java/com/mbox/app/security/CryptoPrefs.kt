@@ -80,6 +80,18 @@ class CryptoPrefs(context: Context) {
         return pos to dur
     }
 
+    var downloadsJson: String
+        get() = prefs.getString(KEY_DOWNLOADS, "[]") ?: "[]"
+        set(value) = prefs.edit().putString(KEY_DOWNLOADS, value).apply()
+
+    var remindersJson: String
+        get() = prefs.getString(KEY_REMINDERS, "[]") ?: "[]"
+        set(value) = prefs.edit().putString(KEY_REMINDERS, value).apply()
+
+    var searchHistoryJson: String
+        get() = prefs.getString(KEY_SEARCH_HISTORY, "[]") ?: "[]"
+        set(value) = prefs.edit().putString(KEY_SEARCH_HISTORY, value).apply()
+
     fun clearSessionCache() {
         prefs.edit()
             .remove(KEY_RECENT_CHANNELS)
@@ -100,5 +112,8 @@ class CryptoPrefs(context: Context) {
         private const val KEY_NOTIF_HISTORY = "notification_history"
         private const val KEY_LAST_SEEN_NOTIF_ID = "last_seen_notif_id"
         private const val KEY_LAST_SEEN_WARNING_ID = "last_seen_warning_id"
+        private const val KEY_DOWNLOADS = "offline_downloads"
+        private const val KEY_REMINDERS = "release_reminders"
+        private const val KEY_SEARCH_HISTORY = "search_history"
     }
 }

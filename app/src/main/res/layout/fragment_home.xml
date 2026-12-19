@@ -1,228 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/swipeHome"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/swipeHome" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@color/mbox_bg_primary">
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="104dp">
 
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+            <!-- Hero: featured banner with header + chips overlaid -->
+            <FrameLayout android:layout_width="match_parent" android:layout_height="470dp">
+                <androidx.viewpager2.widget.ViewPager2 android:id="@+id/vpBanners" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="14dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="14dp">
+                        <ImageView android:layout_width="52dp" android:layout_height="52dp" android:src="@drawable/ic_mbox_mark" />
+                        <LinearLayout android:id="@+id/searchBar" android:layout_width="0dp" android:layout_height="52dp" android:layout_marginStart="10dp" android:layout_weight="1"
+                            android:background="@drawable/bg_search_pill" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="6dp">
+                            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_search" app:tint="@color/mbox_text_secondary" />
+                            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1"
+                                android:ellipsize="end" android:maxLines="1" android:text="Search movies, series, anime…" android:textColor="@color/mbox_text_muted" android:textSize="14sp" />
+                            <TextView android:id="@+id/btnSearchGo" android:layout_width="wrap_content" android:layout_height="40dp"
+                                android:background="@drawable/bg_badge_red" android:gravity="center" android:paddingHorizontal="18dp"
+                                android:text="Search" android:textColor="#FFFFFF" android:textSize="14sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvTopChips" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:clipToPadding="false" android:paddingHorizontal="14dp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/bannerDots" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|start" android:layout_marginStart="16dp" android:layout_marginBottom="14dp" android:orientation="horizontal" />
+            </FrameLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="24dp">
-
-            <!-- Quick Search Pill -->
-            <LinearLayout
-                android:id="@+id/cardQuickSearch"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card_glass"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_search" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:text="Search channels, movies, genres…"
-                    android:textColor="@color/mbox_text_secondary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- Featured Banner Slider -->
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/vpBanners"
-                android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:layout_marginTop="14dp"
-                android:visibility="gone" />
+            <!-- Featured cards -->
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvFeaturedCards" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:clipToPadding="false" android:paddingHorizontal="14dp" />
 
             <!-- Continue Watching -->
-            <TextView
-                android:id="@+id/tvHeaderContinue"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="18dp"
-                android:text="Continue Watching"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+            <LinearLayout android:id="@+id/sectionContinue" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="26dp"
+                    android:text="Continue Watching" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp"
+                    android:text="Resume movies &amp; series right where you left off" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvContinueWatching" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
+            </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvContinueWatching"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp"
-                android:visibility="gone" />
+            <!-- Live TV -->
+            <LinearLayout android:id="@+id/sectionLive" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="16dp">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="26dp"
+                            android:text="Live TV" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp"
+                            android:text="Watch live channels now" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/btnAllLive" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginTop="26dp"
+                        android:background="@drawable/bg_chip_dark" android:gravity="center" android:paddingHorizontal="16dp"
+                        android:text="All  ›" android:textColor="#FFFFFF" android:textSize="13sp" />
+                </LinearLayout>
+                <TextView android:id="@+id/tvLiveStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp" android:layout_marginTop="12dp" android:background="@drawable/bg_card_dark"
+                    android:padding="16dp" android:textColor="@color/mbox_text_secondary" android:textSize="14sp" android:visibility="gone" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvLiveCategories" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvFeaturedChannels" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
+            </LinearLayout>
 
-            <!-- Live TV Categories -->
-            <TextView
-                android:id="@+id/tvHeaderLiveCategories"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="18dp"
-                android:text="Live TV Categories"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+            <!-- New Releases -->
+            <LinearLayout android:id="@+id/sectionNew" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="16dp">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/tvNewReleasesTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="26dp"
+                            android:text="New Releases" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp"
+                            android:text="Fresh cinema movies &amp; series" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/btnAllNew" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginTop="26dp"
+                        android:background="@drawable/bg_chip_dark" android:gravity="center" android:paddingHorizontal="16dp"
+                        android:text="All  ›" android:textColor="#FFFFFF" android:textSize="13sp" />
+                </LinearLayout>
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvRecentMovies" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
+            </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvLiveCategories"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp" />
+            <!-- Trending Movies -->
+            <LinearLayout android:id="@+id/sectionTrending" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="16dp">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="26dp"
+                            android:text="Trending Movies" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp"
+                            android:text="Most watched right now" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/btnAllTrending" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginTop="26dp"
+                        android:background="@drawable/bg_chip_dark" android:gravity="center" android:paddingHorizontal="16dp"
+                        android:text="All  ›" android:textColor="#FFFFFF" android:textSize="13sp" />
+                </LinearLayout>
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvTrendingCats" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvPopularMovies" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
+            </LinearLayout>
 
-            <!-- Featured Channels -->
-            <TextView
-                android:id="@+id/tvHeaderFeaturedChannels"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="18dp"
-                android:text="Featured Live Channels"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+            <!-- Anime -->
+            <LinearLayout android:id="@+id/sectionAnime" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="26dp"
+                    android:text="Anime &amp; Series" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp"
+                    android:text="Episodes, seasons &amp; dual audio" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvAnimeSeries" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
+            </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvFeaturedChannels"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp" />
+            <!-- Recommended -->
+            <LinearLayout android:id="@+id/sectionRecommended" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="26dp"
+                    android:text="Recommended For You" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvRecommended" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:clipToPadding="false" android:paddingHorizontal="16dp" />
+            </LinearLayout>
 
-            <!-- Recently Watched -->
-            <TextView
-                android:id="@+id/tvHeaderRecentlyWatched"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="18dp"
-                android:text="Recently Watched"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvRecentlyWatched"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp"
-                android:visibility="gone" />
-
-            <!-- Recently Added Movies -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="18dp"
-                android:text="Recently Added Movies"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvRecentMovies"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp" />
-
-            <!-- Popular Movies -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="18dp"
-                android:text="Popular Movies"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvPopularMovies"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp" />
-
-            <!-- Anime & Series -->
-            <TextView
-                android:id="@+id/tvHeaderAnime"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="18dp"
-                android:text="Anime &amp; Series"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvAnimeSeries"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp"
-                android:visibility="gone" />
-
-            <!-- Recommended Content -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="18dp"
-                android:text="Recommended For You"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvRecommended"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:paddingHorizontal="12dp" />
-
-            <TextView
-                android:id="@+id/tvHomeEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="28dp"
-                android:text="Loading channels and movies…"
-                android:textColor="@color/mbox_text_secondary"
-                android:textSize="13sp"
-                android:visibility="gone" />
+            <TextView android:id="@+id/tvHomeEmpty" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_margin="24dp" android:gravity="center"
+                android:text="Content is loading… If this stays empty, check your internet connection."
+                android:textColor="@color/mbox_text_muted" android:textSize="14sp" android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

@@ -34,7 +34,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/switch_account"
-                android:textColor="@color/mbox_cyan" />
+                android:textColor="@color/mbox_red" />
         </LinearLayout>
 
         <TextView
@@ -84,9 +84,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
                     android:text="Choose Photo"
-                    android:textColor="@color/mbox_cyan"
+                    android:textColor="@color/mbox_red"
                     app:icon="@drawable/ic_camera"
-                    app:iconTint="@color/mbox_cyan"
+                    app:iconTint="@color/mbox_red"
                     app:strokeColor="@color/mbox_surface_stroke" />
 
                 <com.google.android.material.button.MaterialButton
@@ -108,7 +108,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:hint="@string/full_name_hint"
-            app:boxStrokeColor="@color/mbox_cyan">
+            app:boxStrokeColor="@color/mbox_red">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etFullName"
@@ -126,7 +126,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:hint="@string/username_hint"
-            app:boxStrokeColor="@color/mbox_cyan"
+            app:boxStrokeColor="@color/mbox_red"
             app:helperText="@string/username_rules"
             app:helperTextTextColor="@color/mbox_text_secondary"
             app:prefixText="\@">
@@ -184,7 +184,7 @@
             android:textAllCaps="false"
             android:textSize="16sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/mbox_blue"
+            app:backgroundTint="@color/mbox_red"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -194,6 +194,6 @@
             android:layout_marginTop="12dp"
             android:indeterminate="true"
             android:visibility="gone"
-            app:indicatorColor="@color/mbox_cyan" />
+            app:indicatorColor="@color/mbox_red" />
     </LinearLayout>
 </ScrollView>

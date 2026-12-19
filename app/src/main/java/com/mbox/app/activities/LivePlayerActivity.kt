@@ -1,6 +1,10 @@
 package com.mbox.app.activities
 
+import android.app.PictureInPictureParams
+import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.os.Build
+import android.util.Rational
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
@@ -166,6 +170,41 @@ class LivePlayerActivity : AppCompatActivity() {
         binding.btnFavoriteChannel.setOnClickListener {
             currentChannel?.let { app.userRepository.toggleFavoriteChannel(it.id) }
         }
+        binding.btnPip.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                try {
+                    enterPictureInPictureMode(
+                        PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()
+                    )
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Picture-in-Picture is not available", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        binding.btnWishlist.setOnClickListener {
+            currentChannel?.let {
+                app.userRepository.toggleFavoriteChannel(it.id)
+                Toast.makeText(this, "My List updated", Toast.LENGTH_SHORT).show()
+            }
+        }
+        binding.btnShare.setOnClickListener {
+            val title = currentChannel?.name ?: directTitle.ifBlank { "M BOX Live TV" }
+            val share = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, title)
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    "Watch \"$title\" live on M BOX.\n${Constants.OFFICIAL_SITE_URL}"
+                )
+            }
+            startActivity(Intent.createChooser(share, "Share"))
+        }
+        binding.btnAllChannels.setOnClickListener {
+            binding.playerDrawerLayout.openDrawer(GravityCompat.END)
+        }
+        binding.btnSelQuality.setOnClickListener { binding.btnQuality.performClick() }
+        binding.btnSelAudio.setOnClickListener { binding.btnAudioTrack.performClick() }
+        binding.btnSelCc.setOnClickListener { binding.btnSubtitles.performClick() }
         binding.btnRetryStream.setOnClickListener { retryCurrentStream() }
         binding.btnRetryBottom.setOnClickListener { retryCurrentStream() }
         binding.btnRotateScreen.setOnClickListener { toggleFullscreen() }
@@ -242,7 +281,10 @@ class LivePlayerActivity : AppCompatActivity() {
                 val chId = currentChannel?.id ?: return@collect
                 val isFav = profile?.favoriteChannels?.get(chId) == true
                 binding.btnFavoriteChannel.setImageResource(
-                    if (isFav) R.drawable.ic_favorite else R.drawable.ic_favorite_border
+                    if (isFav) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border
+                )
+                binding.ivWishlist.setImageResource(
+                    if (isFav) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border
                 )
             }
         }
@@ -264,12 +306,13 @@ class LivePlayerActivity : AppCompatActivity() {
         belowAdapter?.setActiveId(channel.id)
         binding.tvChannelTitle.text = channel.name
         binding.tvNowPlayingTitle.text = channel.name
-        binding.tvNowPlayingCategory.text = channel.categoryName.ifBlank { "Live TV" }
+        binding.tvNowPlayingCategory.text =
+            "LIVE  |  ${channel.categoryName.ifBlank { "Live TV" }}"
         app.contentRepository.recordRecentChannel(channel.id)
 
         val isFav = app.userRepository.userProfile.value?.favoriteChannels?.get(channel.id) == true
         binding.btnFavoriteChannel.setImageResource(
-            if (isFav) R.drawable.ic_favorite else R.drawable.ic_favorite_border
+            if (isFav) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border
         )
 
         val prefQ = app.cryptoPrefs.preferredQuality
@@ -282,6 +325,7 @@ class LivePlayerActivity : AppCompatActivity() {
                     .setPreferredAudioLanguage(channel.defaultAudioLanguage)
             )
         }
+        binding.tvSelQuality.text = currentUrlKey.replaceFirstChar { it.uppercase() }
         loadStream(chosenUrl, channel.userAgent, channel.referer)
     }
 
@@ -294,7 +338,10 @@ class LivePlayerActivity : AppCompatActivity() {
             showStreamError("Invalid or unsupported stream URL.")
             return
         }
-        val ok = playerManager.prepareStream(url, ua, ref, isLive = true)
+        val ok = playerManager.prepareStream(
+            streamUrl = url, userAgent = ua, referer = ref, isLive = true,
+            extraHeaders = app.contentRepository.liveTvStreamHeaders()
+        )
         if (!ok) {
             showStreamError("Could not initialize playback for this URL.")
         }
@@ -326,6 +373,12 @@ class LivePlayerActivity : AppCompatActivity() {
                     retryCount = 0
                     binding.layoutStreamError.visibility = View.GONE
                     scheduleAutoHide()
+                }
+            }
+
+            override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+                if (videoSize.height > 0) {
+                    binding.tvQualityBadge.text = "LIVE • ${videoSize.height}p"
                 }
             }
 
@@ -420,7 +473,7 @@ class LivePlayerActivity : AppCompatActivity() {
             controller.hide(WindowInsetsCompat.Type.systemBars())
             binding.btnFullscreen.setImageResource(R.drawable.ic_fullscreen_exit)
         } else {
-            val portraitHeightPx = (235 * resources.displayMetrics.density).toInt()
+            val portraitHeightPx = (240 * resources.displayMetrics.density).toInt()
             params.height = portraitHeightPx
             binding.playerRootContainer.layoutParams = params
             binding.belowChannelsPanel.visibility = View.VISIBLE

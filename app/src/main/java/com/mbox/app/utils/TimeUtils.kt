@@ -64,4 +64,7 @@ object Constants {
     const val EXTRA_SMARTLINK_URL = "extra_smartlink_url"
     const val EXTRA_COUNTDOWN_SEC = "extra_countdown_sec"
     const val EXTRA_SKIP_ENABLED = "extra_skip_enabled"
+    const val EXTRA_SEARCH_QUERY = "extra_search_query"
+    const val OFFICIAL_SITE_URL = "https://itsmuttakinofficial.pages.dev"
+    const val GITHUB_RELEASES_URL = "https://github.com/itsmuttakin1/mboxapp/releases"
 }

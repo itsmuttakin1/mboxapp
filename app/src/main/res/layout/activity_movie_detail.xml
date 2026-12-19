@@ -1,158 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/mbox_bg_primary">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="260dp">
-
-            <ImageView
-                android:id="@+id/ivBackdrop"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_gradient_hero" />
-
-            <ImageButton
-                android:id="@+id/btnBack"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_margin="14dp"
-                android:background="@drawable/bg_card_glass"
-                android:contentDescription="Back"
-                android:src="@drawable/ic_back" />
-
-            <ImageButton
-                android:id="@+id/btnFavMovie"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:layout_gravity="end"
-                android:layout_margin="14dp"
-                android:background="@drawable/bg_card_glass"
-                android:contentDescription="Favorite"
-                android:src="@drawable/ic_favorite_border" />
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/mbox_bg_primary" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="28dp">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="430dp">
+            <ImageView android:id="@+id/ivBackdrop" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+            <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_gradient_bottom" />
+            <ImageButton android:id="@+id/btnBack" android:layout_width="48dp" android:layout_height="48dp" android:layout_margin="14dp"
+                android:background="@drawable/bg_circle_dark" android:padding="13dp" android:src="@drawable/ic_back" />
+            <ImageButton android:id="@+id/btnFavMovie" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end" android:layout_margin="14dp"
+                android:background="@drawable/bg_circle_dark" android:padding="13dp" android:src="@drawable/ic_bookmark_border" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="vertical" android:padding="16dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_badge_red"
+                    android:paddingHorizontal="10dp" android:paddingVertical="3dp" android:text="FEATURED" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" />
+                <TextView android:id="@+id/tvMovieTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                    android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold" />
+                <TextView android:id="@+id/tvMovieMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                    android:textColor="#E8E8E8" android:textSize="14sp" />
+            </LinearLayout>
         </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <TextView
-                android:id="@+id/tvMovieTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvMovieMeta"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="@color/mbox_cyan"
-                android:textSize="13sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPlayMovie"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_weight="1"
-                    android:text="Watch Now"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/mbox_blue"
-                    app:cornerRadius="14dp"
-                    app:icon="@drawable/ic_play" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnRestartMovie"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="52dp"
-                    android:layout_marginStart="10dp"
-                    android:text="Restart"
-                    android:textColor="@color/mbox_text_primary"
-                    android:visibility="gone"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/mbox_surface_stroke" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp">
+            <TextView android:id="@+id/btnPlayMovie" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="6dp"
+                android:background="@drawable/bg_badge_red" android:gravity="center" android:text="▶  Watch Now"
+                android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:id="@+id/btnRestartMovie" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_dark" android:gravity="center" android:text="Restart from Beginning"
+                android:textColor="#FFFFFF" android:textSize="15sp" android:visibility="gone" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="12dp" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/btnWishlist" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                    android:background="@drawable/bg_card_dark" android:gravity="center" android:orientation="horizontal">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_bookmark" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Wishlist" android:textColor="#FFFFFF" android:textSize="15sp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnShare" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginHorizontal="10dp" android:layout_weight="1"
+                    android:background="@drawable/bg_card_dark" android:gravity="center" android:orientation="horizontal">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_share" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Share" android:textColor="#FFFFFF" android:textSize="15sp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnDownload" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                    android:background="@drawable/bg_card_dark" android:gravity="center" android:orientation="horizontal">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_download" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Download" android:textColor="#FFFFFF" android:textSize="15sp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnRemind" android:layout_width="54dp" android:layout_height="match_parent" android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_card_dark" android:gravity="center" android:orientation="horizontal">
+                    <ImageView android:id="@+id/ivRemind" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_bell" />
+                </LinearLayout>
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvQualityBadges"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:textColor="@color/mbox_text_secondary"
-                android:textSize="12sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="Synopsis"
-                android:textColor="@color/mbox_text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvMovieDescription"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:lineSpacingExtra="4dp"
-                android:textColor="@color/mbox_text_secondary"
-                android:textSize="14sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPrevMovie"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:text="Previous Movie"
-                    android:textColor="@color/mbox_text_primary"
-                    app:icon="@drawable/ic_skip_prev"
-                    app:strokeColor="@color/mbox_surface_stroke" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNextMovie"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:text="Next Movie"
-                    android:textColor="@color/mbox_text_primary"
-                    app:icon="@drawable/ic_skip_next"
-                    app:iconGravity="end"
-                    app:strokeColor="@color/mbox_surface_stroke" />
+            <TextView android:id="@+id/tvQualityBadges" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                android:textColor="@color/mbox_red" android:textSize="13sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvMovieDescription" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:lineSpacingExtra="4dp" android:textColor="@color/mbox_text_secondary" android:textSize="15sp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="18dp" android:orientation="horizontal">
+                <TextView android:id="@+id/btnPrevMovie" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                    android:background="@drawable/bg_card_dark" android:gravity="center" android:text="‹  Previous" android:textColor="#FFFFFF" android:textSize="15sp" />
+                <TextView android:id="@+id/btnNextMovie" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="10dp" android:layout_weight="1"
+                    android:background="@drawable/bg_card_dark" android:gravity="center" android:text="Next  ›" android:textColor="#FFFFFF" android:textSize="15sp" />
             </LinearLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="26dp"
+                android:text="More Like This" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold" />
+            <View android:layout_width="120dp" android:layout_height="3dp" android:layout_marginTop="6dp" android:background="@drawable/bg_badge_red" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvMoreLikeThis" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:clipToPadding="false" />
         </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

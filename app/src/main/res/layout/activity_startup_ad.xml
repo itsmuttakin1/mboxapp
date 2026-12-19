@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="10dp"
             android:text="10s"
-            android:textColor="@color/mbox_cyan"
+            android:textColor="@color/mbox_red"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -58,7 +58,7 @@
             android:text="@string/skip_ads"
             android:textAllCaps="false"
             android:textSize="13sp"
-            app:backgroundTint="@color/mbox_blue"
+            app:backgroundTint="@color/mbox_red"
             app:cornerRadius="10dp" />
     </LinearLayout>
 
@@ -68,7 +68,7 @@
         android:layout_height="wrap_content"
         android:max="100"
         android:progress="0"
-        app:indicatorColor="@color/mbox_cyan"
+        app:indicatorColor="@color/mbox_red"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topAdBar"
@@ -88,7 +88,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:indeterminate="true"
-        app:indicatorColor="@color/mbox_cyan"
+        app:indicatorColor="@color/mbox_red"
         app:layout_constraintBottom_toBottomOf="@id/webViewAd"
         app:layout_constraintEnd_toEndOf="@id/webViewAd"
         app:layout_constraintStart_toStartOf="@id/webViewAd"

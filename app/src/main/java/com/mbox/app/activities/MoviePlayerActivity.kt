@@ -1,6 +1,10 @@
 package com.mbox.app.activities
 
+import android.app.PictureInPictureParams
+import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.os.Build
+import android.util.Rational
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
@@ -20,6 +24,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.mbox.app.MBoxApplication
 import com.mbox.app.R
+import com.mbox.app.adapters.EpisodeButtonAdapter
+import com.mbox.app.adapters.MoviePosterAdapter
 import com.mbox.app.adapters.PlaylistItemAdapter
 import com.mbox.app.databinding.ActivityMoviePlayerBinding
 import com.mbox.app.models.Movie
@@ -31,6 +37,7 @@ import com.mbox.app.player.UniversalPlayerManager
 import com.mbox.app.player.WatermarkOverlayController
 import com.mbox.app.security.InputValidator
 import com.mbox.app.utils.Constants
+import com.mbox.app.utils.DownloadsManager
 import com.mbox.app.utils.TimeUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -61,6 +68,8 @@ class MoviePlayerActivity : AppCompatActivity() {
     private var isLocked = false
     private var isUserSeeking = false
     private var currentSpeed = 1.0f
+    private var activeSeason: Int = 1
+    private var activeEpisodeId: String = 
     private var hideControlsJob: Job? = null
     private var progressLoopJob: Job? = null
 
@@ -93,6 +102,7 @@ class MoviePlayerActivity : AppCompatActivity() {
         directRef = intent.getStringExtra(Constants.EXTRA_STREAM_REFERER).orEmpty()
         directSubUrl = intent.getStringExtra(Constants.EXTRA_SUBTITLE_URL).orEmpty()
         activeAnimeId = intent.getStringExtra(Constants.EXTRA_ANIME_ID).orEmpty()
+        activeEpisodeId = intent.getStringExtra(Constants.EXTRA_ANIME_EP_ID).orEmpty()
 
         val audioNames = intent.getStringArrayListExtra(Constants.EXTRA_AUDIO_TRACK_NAMES).orEmpty()
         val audioUrls = intent.getStringArrayListExtra(Constants.EXTRA_AUDIO_TRACK_URLS).orEmpty()
@@ -111,6 +121,7 @@ class MoviePlayerActivity : AppCompatActivity() {
 
         setupBelowMoviesList()
         setupControls()
+        setupBelowPanelActions()
         setupGestures()
         observeConfigs()
         startProgressLoop()
@@ -302,10 +313,18 @@ class MoviePlayerActivity : AppCompatActivity() {
         binding.tvMovieTitle.text = movie.title
         binding.tvNowPlayingMovieTitle.text = movie.title
         binding.tvNowPlayingMovieMeta.text = listOf(
-            movie.genre.ifBlank { "Movie" },
+            if (movie.rating.isNotBlank()) "★ ${movie.rating}" else "",
             movie.releaseYear.toString(),
+            movie.language.ifBlank { movie.audioLanguage },
+            movie.genre.ifBlank { "Movie" },
             movie.duration
-        ).filter { it.isNotBlank() }.joinToString(" • ")
+        ).filter { it.isNotBlank() }.joinToString("  |  ")
+        binding.tvSelAudio.text = movie.audioLanguage.ifBlank {
+            movie.audioTracks.keys.firstOrNull() ?: "Audio"
+        }
+        binding.tvSelQuality.text = currentUrlKey.replaceFirstChar { it.uppercase() }
+        binding.tvQualityBadge.text = currentUrlKey.replaceFirstChar { it.uppercase() }
+        refreshWishlistIcon()
         app.contentRepository.recordRecentMovie(movie.id)
 
         val prefQ = app.cryptoPrefs.preferredQuality
@@ -396,6 +415,13 @@ class MoviePlayerActivity : AppCompatActivity() {
                     if (playbackState == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
                 if (playbackState == Player.STATE_READY) {
                     binding.layoutStreamError.visibility = View.GONE
+                }
+            }
+
+            override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+                if (videoSize.height > 0) {
+                    binding.tvQualityBadge.text = "${videoSize.height}p"
+                    if (currentUrlKey == "auto") binding.tvSelQuality.text = "${videoSize.height}p"
                 }
             }
 
@@ -500,6 +526,16 @@ class MoviePlayerActivity : AppCompatActivity() {
 
         if (animeSeries != null) {
             val eps = animeSeries.orderedEpisodes()
+            val currentEp = eps.find { it.id == activeEpisodeId } ?: eps.firstOrNull()
+            if (currentEp != null) {
+                activeSeason = currentEp.seasonNumber
+                if (activeEpisodeId.isBlank()) activeEpisodeId = currentEp.id
+            }
+            binding.tvSelSeason.text = "Season %02d".format(activeSeason)
+            binding.tvNowPlayingMovieTitle.text = animeSeries.title
+            binding.tvNowPlayingMovieMeta.text =
+                "${animeSeries.releaseYear}  |  ${animeSeries.genre}  |  ${eps.size} Episodes"
+            renderEpisodeButtons()
             val adapter = PlaylistItemAdapter { item ->
                 val ep = eps.find { it.id == item.id } ?: return@PlaylistItemAdapter
                 directTitle = "${animeSeries.title} • S${ep.seasonNumber} E${ep.episodeNumber}"
@@ -556,6 +592,182 @@ class MoviePlayerActivity : AppCompatActivity() {
         )
     }
 
+
+    private fun refreshWishlistIcon() {
+        val m = currentMovie
+        val isFav = m != null &&
+            app.userRepository.userProfile.value?.favoriteMovies?.get(m.id) == true
+        binding.ivWishlist.setImageResource(
+            if (isFav) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border
+        )
+    }
+
+    private fun setupBelowPanelActions() {
+        binding.btnPip.setOnClickListener { enterPip() }
+        binding.btnCcBadge.setOnClickListener { binding.btnSubtitles.performClick() }
+        binding.btnSelAudio.setOnClickListener { binding.btnAudioTrack.performClick() }
+        binding.btnSelQuality.setOnClickListener { binding.btnQuality.performClick() }
+        binding.btnSelCc.setOnClickListener { binding.btnSubtitles.performClick() }
+        binding.btnSelSeason.setOnClickListener { showSeasonSelector() }
+        binding.btnWishlist.setOnClickListener {
+            val m = currentMovie
+            if (m != null) {
+                app.userRepository.toggleFavoriteMovie(m.id)
+                Toast.makeText(this, "My List updated", Toast.LENGTH_SHORT).show()
+                binding.root.postDelayed({ refreshWishlistIcon() }, 400L)
+            } else {
+                Toast.makeText(this, "Wishlist is available for movies", Toast.LENGTH_SHORT).show()
+            }
+        }
+        binding.btnShare.setOnClickListener {
+            val title = currentMovie?.title ?: directTitle.ifBlank { "M BOX" }
+            val share = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, title)
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    "Watch \"$title\" on M BOX — Live TV, Movies & Anime.\n${Constants.OFFICIAL_SITE_URL}"
+                )
+            }
+            startActivity(Intent.createChooser(share, "Share"))
+        }
+        binding.btnDownload.setOnClickListener { startDownload() }
+        binding.btnInfo.setOnClickListener {
+            val m = currentMovie
+            val message = when {
+                m != null -> m.description.ifBlank { "No description available." }
+                activeAnimeId.isNotBlank() ->
+                    app.contentRepository.animeList.value.find { it.id == activeAnimeId }
+                        ?.description?.ifBlank { "No description available." }
+                        ?: "No description available."
+                else -> "No description available."
+            }
+            MaterialAlertDialogBuilder(this)
+                .setTitle(binding.tvNowPlayingMovieTitle.text)
+                .setMessage(message)
+                .setPositiveButton("Close", null)
+                .show()
+        }
+        // More Like This poster row
+        val moreAdapter = MoviePosterAdapter(
+            onClick = { movie -> playMovie(movie, forceRestart = false) },
+            onFavToggle = { app.userRepository.toggleFavoriteMovie(it.id) }
+        )
+        binding.rvMoreLikeThis.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.rvMoreLikeThis.adapter = moreAdapter
+        val favs = app.userRepository.userProfile.value
+            ?.favoriteMovies?.filterValues { it }?.keys.orEmpty()
+        val more = if (activeAnimeId.isNotBlank()) {
+            app.contentRepository.animeList.value
+                .filter { it.id != activeAnimeId }
+                .map { a ->
+                    Movie(
+                        id = a.id, title = a.title, genre = a.genre,
+                        releaseYear = a.releaseYear, posterUrl = a.posterUrl,
+                        bannerUrl = a.bannerUrl, createdAt = a.createdAt
+                    )
+                }
+        } else {
+            movieList
+        }
+        moreAdapter.submitList(more.take(15), favs)
+        binding.rvMoreLikeThis.visibility = if (more.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun enterPip() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                val params = PictureInPictureParams.Builder()
+                    .setAspectRatio(Rational(16, 9))
+                    .build()
+                enterPictureInPictureMode(params)
+            } catch (_: Exception) {
+                Toast.makeText(this, "Picture-in-Picture is not available", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun startDownload() {
+        val m = currentMovie
+        val url = activeStreamUrl.ifBlank { m?.videoUrl.orEmpty() }.ifBlank { directUrl }
+        val title = m?.title ?: directTitle.ifBlank { "M BOX Video" }
+        val poster = m?.posterUrl?.ifBlank { m.bannerUrl }.orEmpty()
+        val id = m?.id ?: "direct_${title.hashCode()}"
+        if (!DownloadsManager.isDownloadableUrl(url)) {
+            Toast.makeText(
+                this,
+                "This stream cannot be downloaded offline. Only direct video files support download.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+        val path = DownloadsManager.startDownload(this, app.cryptoPrefs, id, title, poster, url)
+        Toast.makeText(
+            this,
+            if (path != null) "Download started — see Vault → Downloads" else "Could not start download",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    private fun showSeasonSelector() {
+        val series = app.contentRepository.animeList.value.find { it.id == activeAnimeId }
+        if (series == null) {
+            Toast.makeText(this, "Season selection is available for anime/series", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val seasons = series.orderedEpisodes().map { it.seasonNumber }.distinct().sorted()
+        if (seasons.isEmpty()) return
+        val labels = seasons.map { "Season %02d".format(it) }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Select Season")
+            .setSingleChoiceItems(labels, seasons.indexOf(activeSeason).coerceAtLeast(0)) { dialog, which ->
+                activeSeason = seasons[which]
+                binding.tvSelSeason.text = "Season %02d".format(activeSeason)
+                renderEpisodeButtons()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun renderEpisodeButtons() {
+        val series = app.contentRepository.animeList.value.find { it.id == activeAnimeId } ?: return
+        val eps = series.orderedEpisodes().filter { it.seasonNumber == activeSeason }
+        binding.rvEpisodes.visibility = if (eps.isEmpty()) View.GONE else View.VISIBLE
+        val adapter = EpisodeButtonAdapter { ref ->
+            val ep = series.orderedEpisodes().find { it.id == ref.id } ?: return@EpisodeButtonAdapter
+            playAnimeEpisode(series, ep)
+        }
+        binding.rvEpisodes.layoutManager =
+            androidx.recyclerview.widget.GridLayoutManager(this, 5)
+        binding.rvEpisodes.adapter = adapter
+        adapter.submitList(
+            eps.map { EpisodeButtonAdapter.AnimeEpisodeRef(it.id, it.episodeNumber) },
+            activeEpisodeId
+        )
+    }
+
+    private fun playAnimeEpisode(
+        series: com.mbox.app.models.AnimeSeries,
+        ep: com.mbox.app.models.AnimeEpisode
+    ) {
+        activeEpisodeId = ep.id
+        activeSeason = ep.seasonNumber
+        directTitle = "${series.title} • S${ep.seasonNumber} E${ep.episodeNumber}"
+        directUrl = ep.videoUrl
+        directSubUrl = ep.subtitleUrl
+        activeAudioTracks = ep.audioTracks
+        currentAudioLang = ep.audioTracks.keys.firstOrNull().orEmpty()
+        binding.tvMovieTitle.text = directTitle
+        binding.tvNowPlayingMovieTitle.text = series.title
+        binding.tvNowPlayingMovieMeta.text =
+            "${series.releaseYear}  |  ${series.genre}  |  Season ${ep.seasonNumber}  |  Episode ${ep.episodeNumber}"
+        binding.tvSelSeason.text = "Season %02d".format(ep.seasonNumber)
+        binding.tvSelAudio.text = currentAudioLang.ifBlank { "Audio" }
+        loadStream(ep.videoUrl, "", "", ep.subtitleUrl, 0L)
+        renderEpisodeButtons()
+    }
+
     private fun toggleFullscreen() {
         isFullscreen = !isFullscreen
         applyFullscreenUi(isFullscreen)
@@ -579,7 +791,7 @@ class MoviePlayerActivity : AppCompatActivity() {
             controller.hide(WindowInsetsCompat.Type.systemBars())
             binding.btnFullscreen.setImageResource(R.drawable.ic_fullscreen_exit)
         } else {
-            val portraitHeightPx = (235 * resources.displayMetrics.density).toInt()
+            val portraitHeightPx = (240 * resources.displayMetrics.density).toInt()
             params.height = portraitHeightPx
             binding.playerRootContainer.layoutParams = params
             binding.belowMoviesPanel.visibility = View.VISIBLE

@@ -66,7 +66,9 @@ data class Channel(
     val isNew: Boolean = false,
     val position: String = "normal",
     val enabled: Boolean = true,
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    val streamType: String = "",
+    val speedMs: Long = 0L
 ) {
     fun hasMultipleQualityUrls(): Boolean = qualityUrls.values.count { it.isNotBlank() } > 1
 }
@@ -92,6 +94,8 @@ data class Movie(
     val referer: String = "",
     val featured: Boolean = false,
     val popular: Boolean = false,
+    val rating: String = "",
+    val language: String = "",
     val enabled: Boolean = true,
     val createdAt: Long = 0L
 ) {

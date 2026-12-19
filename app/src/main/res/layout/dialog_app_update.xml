@@ -8,7 +8,7 @@
     app:cardBackgroundColor="@color/mbox_surface"
     app:cardCornerRadius="24dp"
     app:cardElevation="16dp"
-    app:strokeColor="@color/mbox_cyan"
+    app:strokeColor="@color/mbox_red"
     app:strokeWidth="1dp">
 
     <LinearLayout

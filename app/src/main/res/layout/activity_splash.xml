@@ -37,7 +37,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="28dp"
         android:indeterminate="true"
-        app:indicatorColor="@color/mbox_cyan"
+        app:indicatorColor="@color/mbox_red"
         app:indicatorSize="36dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -99,7 +99,7 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="20dp"
                 android:text="@string/switch_account"
-                app:backgroundTint="@color/mbox_blue"
+                app:backgroundTint="@color/mbox_red"
                 app:cornerRadius="12dp" />
 
             <com.google.android.material.button.MaterialButton

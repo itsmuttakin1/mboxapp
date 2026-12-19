@@ -75,7 +75,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
                         android:text="Change Photo"
-                        android:textColor="@color/mbox_cyan"
+                        android:textColor="@color/mbox_red"
                         app:strokeColor="@color/mbox_surface_stroke" />
 
                     <com.google.android.material.button.MaterialButton
@@ -174,7 +174,7 @@
             android:layout_height="52dp"
             android:layout_marginTop="18dp"
             android:text="Save Changes"
-            app:backgroundTint="@color/mbox_blue"
+            app:backgroundTint="@color/mbox_red"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -219,7 +219,7 @@
                 android:layout_height="48dp"
                 android:layout_weight="1"
                 android:text="@string/switch_account"
-                android:textColor="@color/mbox_cyan"
+                android:textColor="@color/mbox_red"
                 app:strokeColor="@color/mbox_surface_stroke" />
 
             <com.google.android.material.button.MaterialButton

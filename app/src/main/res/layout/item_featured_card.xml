@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="300dp" android:layout_height="96dp" android:layout_marginEnd="12dp"
+    app:cardBackgroundColor="#101012" app:cardCornerRadius="18dp"
+    app:strokeColor="@color/mbox_surface_stroke" app:strokeWidth="1dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:padding="10dp">
+        <com.google.android.material.card.MaterialCardView android:layout_width="54dp" android:layout_height="76dp" app:cardCornerRadius="10dp" app:cardElevation="0dp">
+            <ImageView android:id="@+id/ivFeaturedPoster" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+        </com.google.android.material.card.MaterialCardView>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/tvFeaturedTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="15sp" />
+            <TextView android:id="@+id/tvFeaturedMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:ellipsize="end" android:maxLines="1" android:textColor="@color/mbox_text_muted" android:textSize="12sp" />
+        </LinearLayout>
+        <ImageButton android:id="@+id/btnFeaturedBookmark" android:layout_width="38dp" android:layout_height="38dp" android:background="?attr/selectableItemBackgroundBorderless" android:padding="8dp" android:src="@drawable/ic_bookmark_border" />
+        <ImageButton android:id="@+id/btnFeaturedPlay" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="2dp" android:background="@drawable/bg_circle_white" android:padding="13dp" android:src="@drawable/ic_play" app:tint="#000000" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

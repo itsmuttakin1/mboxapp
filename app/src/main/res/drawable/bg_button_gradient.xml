@@ -2,8 +2,8 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient
         android:angle="0"
-        android:endColor="@color/mbox_purple"
-        android:centerColor="@color/mbox_blue"
-        android:startColor="@color/mbox_cyan" />
+        android:endColor="@color/mbox_red_dark"
+        android:centerColor="@color/mbox_red"
+        android:startColor="@color/mbox_red" />
     <corners android:radius="14dp" />
 </shape>

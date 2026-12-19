@@ -7,7 +7,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,7 +15,6 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.core.view.GravityCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -34,13 +32,13 @@ import com.mbox.app.screens.SearchFragment
 import com.mbox.app.screens.SettingsFragment
 import com.mbox.app.updates.UpdateManager
 import com.mbox.app.utils.Constants
-import com.mbox.app.utils.ImageUtils
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     enum class Section {
-        HOME, LIVE_TV, MOVIES, PLAYLISTS, FAVORITES, NOTICES, SEARCH, SETTINGS
+        HOME, EXPLORE, VAULT, ME,
+        LIVE_TV, MOVIES, PLAYLISTS, FAVORITES, NOTICES, SEARCH, SETTINGS
     }
 
     private lateinit var binding: ActivityMainBinding
@@ -80,58 +78,22 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                when {
-                    binding.drawerLayout.isDrawerOpen(GravityCompat.START) ->
-                        binding.drawerLayout.closeDrawer(GravityCompat.START)
-                    currentSection != Section.HOME ->
-                        navigateToSection(Section.HOME)
-                    else -> finish()
+                if (currentSection != Section.HOME) {
+                    navigateToSection(Section.HOME)
+                } else {
+                    finish()
                 }
             }
         })
     }
 
     private fun setupNavigation() {
-        binding.btnMenu.setOnClickListener {
-            binding.drawerLayout.openDrawer(GravityCompat.START)
-        }
-        binding.btnTopSearch.setOnClickListener {
-            navigateToSection(Section.SEARCH)
-        }
-        binding.btnTopNotices.setOnClickListener {
-            navigateToSection(Section.NOTICES)
-        }
-        binding.ivTopAvatar.setOnClickListener {
-            startActivity(Intent(this, ProfileActivity::class.java))
-        }
+        binding.navHome.setOnClickListener { navigateToSection(Section.HOME) }
+        binding.navExplore.setOnClickListener { navigateToSection(Section.EXPLORE) }
+        binding.navVault.setOnClickListener { navigateToSection(Section.VAULT) }
+        binding.navMe.setOnClickListener { navigateToSection(Section.ME) }
         binding.bannerWarning.setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
-        }
-
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_home -> navigateToSection(Section.HOME)
-                R.id.nav_live_tv -> navigateToSection(Section.LIVE_TV)
-                R.id.nav_movies -> navigateToSection(Section.MOVIES)
-                R.id.nav_playlists -> navigateToSection(Section.PLAYLISTS)
-                R.id.nav_favorites -> navigateToSection(Section.FAVORITES)
-            }
-            true
-        }
-
-        binding.navigationView.setNavigationItemSelectedListener { item ->
-            binding.drawerLayout.closeDrawer(GravityCompat.START)
-            when (item.itemId) {
-                R.id.drawer_home -> navigateToSection(Section.HOME)
-                R.id.drawer_live_tv -> navigateToSection(Section.LIVE_TV)
-                R.id.drawer_movies -> navigateToSection(Section.MOVIES)
-                R.id.drawer_playlists -> navigateToSection(Section.PLAYLISTS)
-                R.id.drawer_favorites -> navigateToSection(Section.FAVORITES)
-                R.id.drawer_notices -> navigateToSection(Section.NOTICES)
-                R.id.drawer_search -> navigateToSection(Section.SEARCH)
-                R.id.drawer_settings -> navigateToSection(Section.SETTINGS)
-            }
-            true
         }
     }
 
@@ -139,41 +101,44 @@ class MainActivity : AppCompatActivity() {
         currentSection = section
         val fragment: Fragment = when (section) {
             Section.HOME -> HomeFragment()
+            Section.EXPLORE, Section.SEARCH -> SearchFragment()
+            Section.VAULT, Section.FAVORITES -> FavoritesFragment()
+            Section.ME, Section.SETTINGS -> SettingsFragment()
             Section.LIVE_TV -> LiveTvFragment()
             Section.MOVIES -> MoviesFragment()
             Section.PLAYLISTS -> PlaylistsFragment()
-            Section.FAVORITES -> FavoritesFragment()
             Section.NOTICES -> NoticesFragment()
-            Section.SEARCH -> SearchFragment()
-            Section.SETTINGS -> SettingsFragment()
         }
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, fragment)
             .commit()
+        updateBottomPill(section)
+    }
 
-        val bottomId = when (section) {
-            Section.HOME -> R.id.nav_home
-            Section.LIVE_TV -> R.id.nav_live_tv
-            Section.MOVIES -> R.id.nav_movies
-            Section.PLAYLISTS -> R.id.nav_playlists
-            Section.FAVORITES -> R.id.nav_favorites
-            else -> null
+    private fun updateBottomPill(section: Section) {
+        val tabs = listOf(
+            Section.HOME to binding.navHome,
+            Section.EXPLORE to binding.navExplore,
+            Section.VAULT to binding.navVault,
+            Section.ME to binding.navMe
+        )
+        val active = when (section) {
+            Section.SEARCH -> Section.EXPLORE
+            Section.FAVORITES, Section.PLAYLISTS -> Section.VAULT
+            Section.SETTINGS, Section.NOTICES -> Section.ME
+            else -> section
         }
-        if (bottomId != null && binding.bottomNav.selectedItemId != bottomId) {
-            binding.bottomNav.menu.findItem(bottomId)?.isChecked = true
+        tabs.forEach { (tab, view) ->
+            val selected = tab == active
+            view.setBackgroundResource(if (selected) R.drawable.bg_nav_selected else 0)
+            val icon = view.getChildAt(0) as? android.widget.ImageView
+            val label = view.getChildAt(1) as? TextView
+            val color = ContextCompat.getColor(
+                this, if (selected) R.color.mbox_white else R.color.mbox_text_secondary
+            )
+            icon?.setColorFilter(color)
+            label?.setTextColor(color)
         }
-
-        val drawerId = when (section) {
-            Section.HOME -> R.id.drawer_home
-            Section.LIVE_TV -> R.id.drawer_live_tv
-            Section.MOVIES -> R.id.drawer_movies
-            Section.PLAYLISTS -> R.id.drawer_playlists
-            Section.FAVORITES -> R.id.drawer_favorites
-            Section.NOTICES -> R.id.drawer_notices
-            Section.SEARCH -> R.id.drawer_search
-            Section.SETTINGS -> R.id.drawer_settings
-        }
-        binding.navigationView.setCheckedItem(drawerId)
     }
 
     fun openLiveTvWithCategory(categoryId: String) {
@@ -182,8 +147,7 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, frag)
             .commit()
-        binding.bottomNav.menu.findItem(R.id.nav_live_tv)?.isChecked = true
-        binding.navigationView.setCheckedItem(R.id.drawer_live_tv)
+        updateBottomPill(Section.LIVE_TV)
     }
 
     private fun setupPushNotifications() {
@@ -203,20 +167,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun observeUserAndAppStatus() {
-        val headerView = binding.navigationView.getHeaderView(0)
-        val ivDrawerAvatar = headerView.findViewById<ImageView>(R.id.ivDrawerAvatar)
-        val tvDrawerName = headerView.findViewById<TextView>(R.id.tvDrawerName)
-        val tvDrawerUsername = headerView.findViewById<TextView>(R.id.tvDrawerUsername)
-
-        lifecycleScope.launch {
-            app.userRepository.userProfile.collect { profile ->
-                if (profile == null) return@collect
-                ImageUtils.loadAvatar(binding.ivTopAvatar, profile.photoBase64)
-                ImageUtils.loadAvatar(ivDrawerAvatar, profile.photoBase64)
-                tvDrawerName.text = profile.name
-                tvDrawerUsername.text = "@${profile.username}"
-            }
-        }
 
         lifecycleScope.launch {
             app.userRepository.isBanned.collect { banned ->

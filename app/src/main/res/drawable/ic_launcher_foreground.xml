@@ -1,58 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- M BOX v2 logo: bold M inside an open box frame with a play triangle.
+     Adaptive-icon safe zone is the centre 66dp (21..87). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-
-    <!-- Outer Box Frame (safe zone 66dp centered => 21..87) -->
-    <path
-        android:pathData="M34,26 L74,26 C78.4,26 82,29.6 82,34 L82,74 C82,78.4 78.4,82 74,82 L34,82 C29.6,82 26,78.4 26,74 L26,34 C26,29.6 29.6,26 34,26 Z"
-        android:strokeWidth="3.2">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="82"
-                android:endY="82"
-                android:startX="26"
-                android:startY="26"
-                android:type="linear">
-                <item android:color="#141E3B" android:offset="0" />
-                <item android:color="#0B1124" android:offset="1" />
-            </gradient>
-        </aapt:attr>
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#00000000"
+        android:pathData="M28,38 L54,25 L80,38 L80,72 L54,85 L28,72 Z"
+        android:strokeWidth="4.5" android:strokeLineJoin="round">
         <aapt:attr name="android:strokeColor">
-            <gradient
-                android:endX="82"
-                android:endY="82"
-                android:startX="26"
-                android:startY="26"
-                android:type="linear">
-                <item android:color="#06B6D4" android:offset="0" />
-                <item android:color="#2563EB" android:offset="0.5" />
-                <item android:color="#7C3AED" android:offset="1" />
+            <gradient android:endX="80" android:endY="85" android:startX="28" android:startY="25" android:type="linear">
+                <item android:color="#FF4D4D" android:offset="0" />
+                <item android:color="#E50914" android:offset="0.55" />
+                <item android:color="#8F040D" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
-
-    <!-- Stylized Geometric M -->
-    <path android:pathData="M35,68 L35,40 L42.5,40 L54,54.5 L65.5,40 L73,40 L73,68 L66,68 L66,51.2 L54,65.5 L42,51.2 L42,68 Z">
+    <path android:fillColor="#00000000"
+        android:pathData="M28,38 L54,50 L80,38 M54,50 L54,85"
+        android:strokeColor="#66E50914" android:strokeWidth="2.4" android:strokeLineJoin="round" />
+    <path android:pathData="M38,70 L38,44 L45.5,44 L54,57 L62.5,44 L70,44 L70,70 L63.5,70 L63.5,54.5 L54,67.5 L44.5,54.5 L44.5,70 Z">
         <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="73"
-                android:endY="68"
-                android:startX="35"
-                android:startY="40"
-                android:type="linear">
-                <item android:color="#22D3EE" android:offset="0" />
-                <item android:color="#3B82F6" android:offset="0.55" />
-                <item android:color="#A855F7" android:offset="1" />
+            <gradient android:endX="70" android:endY="70" android:startX="38" android:startY="44" android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0" />
+                <item android:color="#FFD9DB" android:offset="0.5" />
+                <item android:color="#FF8A8F" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
-
-    <!-- Play Prism Accent inside top V of M -->
-    <path
-        android:fillColor="#F8FAFC"
-        android:pathData="M51.5,35.5 L59,39.5 L51.5,43.5 Z" />
+    <path android:fillColor="#E50914" android:pathData="M51,38.5 L58.5,42.5 L51,46.5 Z" />
 </vector>

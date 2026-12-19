@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="mbox_bg_primary">#070A12</color>
-    <color name="mbox_bg_secondary">#0D1322</color>
-    <color name="mbox_surface">#131B2E</color>
-    <color name="mbox_surface_elevated">#1A2540</color>
-    <color name="mbox_surface_stroke">#273558</color>
-
-    <color name="mbox_blue">#2563EB</color>
-    <color name="mbox_purple">#7C3AED</color>
-    <color name="mbox_cyan">#06B6D4</color>
-    <color name="mbox_cyan_soft">#22D3EE</color>
-
-    <color name="mbox_text_primary">#F8FAFC</color>
-    <color name="mbox_text_secondary">#94A3B8</color>
-    <color name="mbox_text_muted">#64748B</color>
-
-    <color name="mbox_live_red">#EF4444</color>
-    <color name="mbox_success">#10B981</color>
-    <color name="mbox_warning">#F59E0B</color>
-    <color name="mbox_danger">#F43F5E</color>
-
-    <color name="mbox_scrim_dark">#CC070A12</color>
+    <!-- M BOX v2 - dark theme with red accent -->
+    <color name="mbox_bg_primary">#050505</color>
+    <color name="mbox_bg_secondary">#0B0B0D</color>
+    <color name="mbox_surface">#141416</color>
+    <color name="mbox_surface_elevated">#1E1E21</color>
+    <color name="mbox_surface_stroke">#2A2A2E</color>
+    <color name="mbox_red">#E50914</color>
+    <color name="mbox_red_dark">#B00610</color>
+    <color name="mbox_blue">#E50914</color>
+    <color name="mbox_purple">#B00610</color>
+    <color name="mbox_cyan">#E50914</color>
+    <color name="mbox_cyan_soft">#FF4D4D</color>
+    <color name="mbox_text_primary">#FFFFFF</color>
+    <color name="mbox_text_secondary">#B3B3B3</color>
+    <color name="mbox_text_muted">#8C8C8C</color>
+    <color name="mbox_live_red">#E50914</color>
+    <color name="mbox_success">#46D369</color>
+    <color name="mbox_warning">#F5C518</color>
+    <color name="mbox_danger">#E50914</color>
+    <color name="mbox_scrim_dark">#CC050505</color>
     <color name="mbox_scrim_player">#99000000</color>
     <color name="mbox_white">#FFFFFF</color>
+    <color name="mbox_black">#000000</color>
     <color name="mbox_transparent">#00000000</color>
 </resources>

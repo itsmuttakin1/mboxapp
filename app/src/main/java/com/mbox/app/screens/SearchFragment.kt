@@ -5,36 +5,40 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.mbox.app.MBoxApplication
+import com.mbox.app.R
+import com.mbox.app.activities.AnimeDetailActivity
 import com.mbox.app.activities.LivePlayerActivity
 import com.mbox.app.activities.MovieDetailActivity
 import com.mbox.app.activities.PlaylistDetailActivity
-import com.mbox.app.adapters.PlaylistItemAdapter
+import com.mbox.app.adapters.MoviePosterAdapter
+import com.mbox.app.adapters.RankedAdapter
+import com.mbox.app.adapters.RankedItem
+import com.mbox.app.adapters.TrendingChipAdapter
 import com.mbox.app.databinding.FragmentSearchBinding
-import com.mbox.app.models.PlaylistItem
+import com.mbox.app.models.Movie
 import com.mbox.app.utils.Constants
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 
+/** Explore tab: search + Recommended + Trending Searches + ranked tabs. */
 class SearchFragment : Fragment() {
 
     private var _binding: FragmentSearchBinding? = null
     private val binding get() = _binding!!
     private lateinit var app: MBoxApplication
     private val queryFlow = MutableStateFlow("")
-
-    private sealed class SearchTarget {
-        data class ChannelTarget(val id: String) : SearchTarget()
-        data class MovieTarget(val id: String) : SearchTarget()
-        data class PlaylistTarget(val id: String) : SearchTarget()
-    }
-
-    private val targetLookup = mutableMapOf<String, SearchTarget>()
+    private val tabFlow = MutableStateFlow("movie")
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -49,36 +53,55 @@ class SearchFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         app = requireActivity().application as MBoxApplication
 
-        val adapter = PlaylistItemAdapter { entry ->
-            when (val target = targetLookup[entry.id]) {
-                is SearchTarget.ChannelTarget -> {
-                    val ids = ArrayList(app.contentRepository.channels.value.map { it.id })
-                    startActivity(
-                        Intent(requireContext(), LivePlayerActivity::class.java)
-                            .putExtra(Constants.EXTRA_CHANNEL_ID, target.id)
-                            .putStringArrayListExtra(Constants.EXTRA_CHANNEL_LIST_IDS, ids)
-                    )
-                }
-                is SearchTarget.MovieTarget -> {
-                    val ids = ArrayList(app.contentRepository.movies.value.map { it.id })
-                    startActivity(
-                        Intent(requireContext(), MovieDetailActivity::class.java)
-                            .putExtra(Constants.EXTRA_MOVIE_ID, target.id)
-                            .putStringArrayListExtra(Constants.EXTRA_MOVIE_LIST_IDS, ids)
-                    )
-                }
-                is SearchTarget.PlaylistTarget -> {
-                    startActivity(
-                        Intent(requireContext(), PlaylistDetailActivity::class.java)
-                            .putExtra(Constants.EXTRA_PLAYLIST_ID, target.id)
-                    )
-                }
-                null -> Unit
+        val recommendedAdapter = MoviePosterAdapter(
+            onClick = { openMovie(it.id) },
+            onFavToggle = { app.userRepository.toggleFavoriteMovie(it.id) }
+        )
+        binding.rvRecommended.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        binding.rvRecommended.adapter = recommendedAdapter
+
+        val trendingAdapter = TrendingChipAdapter { title ->
+            binding.etGlobalSearch.setText(title)
+            binding.etGlobalSearch.setSelection(title.length)
+        }
+        binding.rvTrendingSearches.layoutManager = GridLayoutManager(requireContext(), 2)
+        binding.rvTrendingSearches.adapter = trendingAdapter
+
+        val rankedAdapter = RankedAdapter { item -> openRanked(item) }
+        binding.rvRanked.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvRanked.adapter = rankedAdapter
+
+        val resultsAdapter = RankedAdapter { item -> openRanked(item) }
+        binding.rvSearchResults.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvSearchResults.adapter = resultsAdapter
+
+        val tabs = listOf(
+            "movie" to binding.tabMovie,
+            "series" to binding.tabSeries,
+            "anime" to binding.tabAnime,
+            "drama" to binding.tabDrama,
+            "live" to binding.tabLive
+        )
+        tabs.forEach { (key, tv) ->
+            tv.setOnClickListener {
+                tabFlow.value = key
+                renderTabs(tabs, key)
             }
         }
+        renderTabs(tabs, "movie")
 
-        binding.rvSearchResults.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvSearchResults.adapter = adapter
+        binding.btnExploreFilter.setOnClickListener {
+            val options = arrayOf("Movie", "Series", "Anime", "Drama", "Live TV")
+            val keys = arrayOf("movie", "series", "anime", "drama", "live")
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Explore")
+                .setItems(options) { _, which ->
+                    tabFlow.value = keys[which]
+                    renderTabs(tabs, keys[which])
+                }
+                .show()
+        }
 
         binding.etGlobalSearch.doAfterTextChanged {
             queryFlow.value = it?.toString().orEmpty().trim()
@@ -86,68 +109,184 @@ class SearchFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             combine(
-                app.contentRepository.channels,
                 app.contentRepository.movies,
+                app.contentRepository.animeList,
+                app.contentRepository.channels,
                 app.contentRepository.playlists,
+                app.userRepository.userProfile,
+                tabFlow,
                 queryFlow
-            ) { channels, movies, playlists, q ->
-                if (q.isBlank()) return@combine emptyList<PlaylistItem>()
-                targetLookup.clear()
-                val results = mutableListOf<PlaylistItem>()
+            ) { arr ->
+                @Suppress("UNCHECKED_CAST")
+                ExploreData(
+                    movies = arr[0] as List<Movie>,
+                    anime = arr[1] as List<com.mbox.app.models.AnimeSeries>,
+                    channels = arr[2] as List<com.mbox.app.models.Channel>,
+                    playlists = arr[3] as List<com.mbox.app.models.Playlist>,
+                    favMovies = (arr[4] as? com.mbox.app.models.UserProfile)
+                        ?.favoriteMovies?.filterValues { it }?.keys.orEmpty(),
+                    tab = arr[5] as String,
+                    query = arr[6] as String
+                )
+            }.collect { data ->
+                val recommended = data.movies.filter { it.featured || it.popular }
+                    .ifEmpty { data.movies.take(10) }
+                recommendedAdapter.submitList(recommended, data.favMovies)
 
-                channels.filter {
-                    it.name.contains(q, true) || it.categoryName.contains(q, true)
-                }.forEach { ch ->
-                    val key = "ch_${ch.id}"
-                    targetLookup[key] = SearchTarget.ChannelTarget(ch.id)
-                    results += PlaylistItem(
-                        id = key,
-                        title = ch.name,
-                        streamUrl = ch.streamUrl,
-                        logoUrl = ch.logoUrl,
-                        group = ch.categoryName.ifBlank { "Live TV" },
-                        type = "live"
-                    )
-                }
+                val trendingTitles = (
+                    data.movies.filter { it.popular || it.featured }.map { it.title } +
+                        data.anime.map { it.title } +
+                        data.movies.map { it.title }
+                    ).distinct().take(6)
+                trendingAdapter.submitList(trendingTitles)
 
-                movies.filter {
-                    it.title.contains(q, true) || it.genre.contains(q, true) || it.releaseYear.toString().contains(q)
-                }.forEach { m ->
-                    val key = "mv_${m.id}"
-                    targetLookup[key] = SearchTarget.MovieTarget(m.id)
-                    results += PlaylistItem(
-                        id = key,
-                        title = m.title,
-                        streamUrl = m.videoUrl,
-                        logoUrl = m.posterUrl.ifBlank { m.bannerUrl },
-                        group = "${m.genre} (${m.releaseYear})",
-                        type = "movie"
-                    )
-                }
+                rankedAdapter.submitList(rankedForTab(data))
 
-                playlists.filter { it.name.contains(q, true) }.forEach { pl ->
-                    val key = "pl_${pl.id}"
-                    targetLookup[key] = SearchTarget.PlaylistTarget(pl.id)
-                    results += PlaylistItem(
-                        id = key,
-                        title = pl.name,
-                        logoUrl = pl.imageUrl,
-                        group = "Playlist • ${pl.items.size} items",
-                        type = "playlist"
-                    )
-                }
-
-                results
-            }.collect { results ->
-                adapter.submitList(results)
-                val q = queryFlow.value
-                binding.tvSearchEmpty.visibility = if (results.isEmpty()) View.VISIBLE else View.GONE
-                binding.tvSearchEmpty.text = if (q.isBlank()) {
-                    "Type to search Live TV channels, movies, and playlists."
+                val searching = data.query.isNotBlank()
+                binding.sectionExploreDefault.visibility = if (searching) View.GONE else View.VISIBLE
+                binding.rvSearchResults.visibility = if (searching) View.VISIBLE else View.GONE
+                if (searching) {
+                    val results = searchAll(data)
+                    resultsAdapter.submitList(results)
+                    binding.tvSearchEmpty.visibility =
+                        if (results.isEmpty()) View.VISIBLE else View.GONE
+                    binding.tvSearchEmpty.text = "No results found for \"${data.query}\""
                 } else {
-                    "No results found for \"$q\""
+                    binding.tvSearchEmpty.visibility = View.GONE
                 }
             }
+        }
+    }
+
+    private data class ExploreData(
+        val movies: List<Movie>,
+        val anime: List<com.mbox.app.models.AnimeSeries>,
+        val channels: List<com.mbox.app.models.Channel>,
+        val playlists: List<com.mbox.app.models.Playlist>,
+        val favMovies: Set<String>,
+        val tab: String,
+        val query: String
+    )
+
+    private fun movieMeta(m: Movie): String {
+        val rating = if (m.rating.isNotBlank()) "★ ${m.rating} • " else ""
+        return "$rating${m.releaseYear} • ${m.genre.ifBlank { "Movie" }}"
+    }
+
+    private fun languageOf(m: Movie): String =
+        m.language.ifBlank { m.audioLanguage }.ifBlank { m.audioTracks.keys.firstOrNull().orEmpty() }
+
+    private fun rankedForTab(data: ExploreData): List<RankedItem> = when (data.tab) {
+        "anime", "series" -> data.anime.take(20).map { a ->
+            RankedItem(
+                id = a.id, title = a.title,
+                meta = "${a.releaseYear} • ${a.genre} • ${a.orderedEpisodes().size} Episodes",
+                posterUrl = a.posterUrl.ifBlank { a.bannerUrl }, badge = "Anime", type = "anime"
+            )
+        }
+        "drama" -> data.movies
+            .filter { it.genre.contains("drama", ignoreCase = true) }
+            .ifEmpty { data.movies }
+            .take(20).map { m ->
+                RankedItem(m.id, m.title, movieMeta(m), m.posterUrl.ifBlank { m.bannerUrl }, languageOf(m), "movie")
+            }
+        "live" -> data.channels.take(30).map { c ->
+            RankedItem(c.id, c.name, "${c.categoryName} • Live TV", c.logoUrl, "LIVE", "channel")
+        }
+        else -> data.movies
+            .sortedWith(compareByDescending<Movie> { it.popular || it.featured }.thenByDescending { it.createdAt })
+            .take(20).map { m ->
+                RankedItem(m.id, m.title, movieMeta(m), m.posterUrl.ifBlank { m.bannerUrl }, languageOf(m), "movie")
+            }
+    }
+
+    private fun searchAll(data: ExploreData): List<RankedItem> {
+        val q = data.query
+        val out = mutableListOf<RankedItem>()
+        data.movies.filter {
+            it.title.contains(q, true) || it.genre.contains(q, true) ||
+                it.releaseYear.toString().contains(q)
+        }.forEach { m ->
+            out += RankedItem(m.id, m.title, movieMeta(m), m.posterUrl.ifBlank { m.bannerUrl }, languageOf(m), "movie")
+        }
+        data.anime.filter { it.title.contains(q, true) || it.genre.contains(q, true) }
+            .forEach { a ->
+                out += RankedItem(
+                    a.id, a.title, "${a.releaseYear} • ${a.genre}",
+                    a.posterUrl.ifBlank { a.bannerUrl }, "Anime", "anime"
+                )
+            }
+        data.channels.filter { it.name.contains(q, true) || it.categoryName.contains(q, true) }
+            .forEach { c ->
+                out += RankedItem(c.id, c.name, "${c.categoryName} • Live TV", c.logoUrl, "LIVE", "channel")
+            }
+        data.playlists.filter { it.name.contains(q, true) }.forEach { pl ->
+            out += RankedItem(
+                pl.id, pl.name, "Playlist • ${pl.items.size} items", pl.imageUrl, "Playlist", "playlist"
+            )
+        }
+        return out
+    }
+
+    private fun renderTabs(tabs: List<Pair<String, TextView>>, selected: String) {
+        tabs.forEach { (key, tv) ->
+            val active = key == selected
+            tv.setTextColor(
+                ContextCompat.getColor(
+                    requireContext(),
+                    if (active) R.color.mbox_white else R.color.mbox_text_muted
+                )
+            )
+            tv.typeface = if (active) {
+                android.graphics.Typeface.DEFAULT_BOLD
+            } else {
+                android.graphics.Typeface.DEFAULT
+            }
+        }
+    }
+
+    private fun openRanked(item: RankedItem) {
+        saveSearchHistory(item.title)
+        when (item.type) {
+            "movie" -> openMovie(item.id)
+            "anime" -> startActivity(
+                Intent(requireContext(), AnimeDetailActivity::class.java)
+                    .putExtra(Constants.EXTRA_ANIME_ID, item.id)
+            )
+            "channel" -> {
+                val ids = ArrayList(app.contentRepository.channels.value.map { it.id })
+                startActivity(
+                    Intent(requireContext(), LivePlayerActivity::class.java)
+                        .putExtra(Constants.EXTRA_CHANNEL_ID, item.id)
+                        .putStringArrayListExtra(Constants.EXTRA_CHANNEL_LIST_IDS, ids)
+                )
+            }
+            "playlist" -> startActivity(
+                Intent(requireContext(), PlaylistDetailActivity::class.java)
+                    .putExtra(Constants.EXTRA_PLAYLIST_ID, item.id)
+            )
+        }
+    }
+
+    private fun openMovie(movieId: String) {
+        val ids = ArrayList(app.contentRepository.movies.value.map { it.id })
+        startActivity(
+            Intent(requireContext(), MovieDetailActivity::class.java)
+                .putExtra(Constants.EXTRA_MOVIE_ID, movieId)
+                .putStringArrayListExtra(Constants.EXTRA_MOVIE_LIST_IDS, ids)
+        )
+    }
+
+    private fun saveSearchHistory(title: String) {
+        try {
+            val arr = JSONArray(app.cryptoPrefs.searchHistoryJson)
+            val titles = mutableListOf(title)
+            for (i in 0 until arr.length()) {
+                val t = arr.optString(i)
+                if (t.isNotBlank() && t != title) titles += t
+            }
+            app.cryptoPrefs.searchHistoryJson = JSONArray(titles.take(20)).toString()
+        } catch (_: Exception) {
         }
     }
 

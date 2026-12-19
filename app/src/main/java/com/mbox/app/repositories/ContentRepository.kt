@@ -16,13 +16,17 @@ import com.mbox.app.models.Notice
 import com.mbox.app.models.PlayerConfig
 import com.mbox.app.models.Playlist
 import com.mbox.app.models.PlaylistItem
+import com.mbox.app.api.LiveTvApi
 import com.mbox.app.security.CryptoPrefs
 import com.mbox.app.security.InputValidator
 import com.mbox.app.utils.M3uParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -47,10 +51,30 @@ class ContentRepository(
     private val _categories = MutableStateFlow<List<Category>>(emptyList())
     val categories: StateFlow<List<Category>> = _categories.asStateFlow()
 
-    private val _primaryChannels = MutableStateFlow<List<Channel>>(emptyList())
-    private val _legacyChannels = MutableStateFlow<List<Channel>>(emptyList())
+    // Live TV comes from the M BOX API (not the Firebase channels node).
     private val _channels = MutableStateFlow<List<Channel>>(emptyList())
     val channels: StateFlow<List<Channel>> = _channels.asStateFlow()
+
+    private val _liveCategories = MutableStateFlow<List<Category>>(emptyList())
+    val liveCategories: StateFlow<List<Category>> = _liveCategories.asStateFlow()
+
+    sealed class LiveTvState {
+        data object Loading : LiveTvState()
+        data object NoKey : LiveTvState()
+        data object Ready : LiveTvState()
+        data class Maintenance(val message: String) : LiveTvState()
+        data class PausedOrExpired(val code: String) : LiveTvState()
+        data class Error(val message: String) : LiveTvState()
+    }
+
+    private val _liveTvState = MutableStateFlow<LiveTvState>(LiveTvState.Loading)
+    val liveTvState: StateFlow<LiveTvState> = _liveTvState.asStateFlow()
+
+    @Volatile
+    private var liveTvApiKey: String = ""
+    @Volatile
+    private var lastLiveTvFetchMs: Long = 0L
+    private val repoScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _primaryMovies = MutableStateFlow<List<Movie>>(emptyList())
     private val _legacyMovies = MutableStateFlow<List<Movie>>(emptyList())
@@ -135,15 +159,14 @@ class ContentRepository(
                 c.getValue(Category::class.java)?.copy(id = c.key.orEmpty())
             }.filter { it.enabled }.sortedBy { it.order }
         }
-        attachSingle("channels") { snap ->
-            _primaryChannels.value = snap.children.mapNotNull { c ->
-                c.getValue(Channel::class.java)?.copy(id = c.key.orEmpty())
-            }.filter { it.enabled }
-            mergeChannels()
-        }
-        attachSingle("live_tv_channels") { snap ->
-            _legacyChannels.value = snap.children.mapNotNull { c -> parseLegacyChannel(c) }
-            mergeChannels()
+        // API key for Live TV: settings/mboxApiKey (admin panel
+        // "M BOX App API Key" card). Logged-in users can read settings.
+        attachSingle("settings") { snap ->
+            val key = snap.child("mboxApiKey").getValue(String::class.java)?.trim().orEmpty()
+            if (key != liveTvApiKey) {
+                liveTvApiKey = key
+                refreshLiveTv(force = true)
+            }
         }
         attachSingle("movies") { snap ->
             _primaryMovies.value = snap.children.mapNotNull { c ->
@@ -266,18 +289,52 @@ class ContentRepository(
         mergePlaylists()
     }
 
-    private fun mergeChannels() {
-        val seen = linkedSetOf<String>()
-        val combined = buildList {
-            _primaryChannels.value.forEach { if (seen.add(it.id)) add(it) }
-            _legacyChannels.value.forEach { if (seen.add(it.id)) add(it) }
+    /** Headers the player must send on M BOX API stream requests. */
+    fun liveTvStreamHeaders(): Map<String, String> {
+        val key = liveTvApiKey.trim()
+        return if (key.isBlank()) {
+            mapOf("x-mbox-app" to LiveTvApi.APP_PACKAGE)
+        } else {
+            mapOf("x-api-key" to key, "x-mbox-app" to LiveTvApi.APP_PACKAGE)
         }
-        _channels.value = combined.sortedWith(
-            compareByDescending<Channel> { it.position.equals("top", ignoreCase = true) || it.featured }
-                .thenBy { it.order }
-                .thenByDescending { it.createdAt }
-        )
     }
+
+    /** (Re)load Live TV channels + categories from the M BOX API. */
+    fun refreshLiveTv(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastLiveTvFetchMs < 15 * 60 * 1000L &&
+            _liveTvState.value is LiveTvState.Ready
+        ) {
+            return
+        }
+        lastLiveTvFetchMs = now
+        if (_channels.value.isEmpty()) _liveTvState.value = LiveTvState.Loading
+        val key = liveTvApiKey
+        repoScope.launch {
+            when (val result = LiveTvApi.fetchLiveTv(key)) {
+                is LiveTvApi.Result.Success -> {
+                    _channels.value = result.channels
+                    _liveCategories.value = result.categories
+                    _liveTvState.value = LiveTvState.Ready
+                }
+                LiveTvApi.Result.NoKey -> {
+                    _channels.value = emptyList()
+                    _liveTvState.value = LiveTvState.NoKey
+                }
+                is LiveTvApi.Result.Maintenance -> {
+                    _liveTvState.value = LiveTvState.Maintenance(result.message)
+                }
+                is LiveTvApi.Result.PausedOrExpired -> {
+                    _channels.value = emptyList()
+                    _liveTvState.value = LiveTvState.PausedOrExpired(result.code)
+                }
+                is LiveTvApi.Result.Error -> {
+                    _liveTvState.value = LiveTvState.Error(result.message)
+                }
+            }
+        }
+    }
+
 
     private fun mergeMovies() {
         val seen = linkedSetOf<String>()
@@ -321,36 +378,6 @@ class ContentRepository(
         )
     }
 
-    private fun parseLegacyChannel(c: DataSnapshot): Channel? {
-        val id = c.key ?: return null
-        val name = c.child("name").getValue(String::class.java)?.trim().orEmpty()
-        val url = (c.child("streamUrl").getValue(String::class.java)
-            ?: c.child("url").getValue(String::class.java))?.trim().orEmpty()
-        if (name.isBlank() || url.isBlank()) return null
-        val logo = (c.child("logoUrl").getValue(String::class.java)
-            ?: c.child("logo").getValue(String::class.java))?.trim().orEmpty()
-        val cat = (c.child("categoryName").getValue(String::class.java)
-            ?: c.child("category").getValue(String::class.java))?.trim().orEmpty()
-        val pos = c.child("position").getValue(String::class.java).orEmpty()
-        val isNew = c.child("isNew").getValue(Boolean::class.java) ?: false
-        val ts = (c.child("createdAt").value as? Number)?.toLong()
-            ?: (c.child("timestamp").value as? Number)?.toLong()
-            ?: 0L
-        return Channel(
-            id = id,
-            name = name,
-            categoryName = cat.ifBlank { "General" },
-            logoUrl = logo,
-            streamUrl = url,
-            order = if (pos.equals("top", ignoreCase = true)) 0 else 100,
-            featured = isNew || pos.equals("top", ignoreCase = true),
-            isNew = isNew,
-            position = pos.ifBlank { "normal" },
-            enabled = c.child("enabled").getValue(Boolean::class.java) ?: true,
-            createdAt = ts
-        )
-    }
-
     private fun parseLegacyMovie(c: DataSnapshot): Movie? {
         val id = c.key ?: return null
         val title = c.child("title").getValue(String::class.java)?.trim().orEmpty()
@@ -373,10 +400,20 @@ class ContentRepository(
         val ts = (c.child("createdAt").value as? Number)?.toLong()
             ?: (c.child("timestamp").value as? Number)?.toLong()
             ?: 0L
+        val language = (c.child("language").getValue(String::class.java)
+            ?: c.child("audioLanguage").getValue(String::class.java))?.trim().orEmpty()
+        val rating = when (val rv = c.child("rating").value) {
+            is Number -> rv.toString()
+            is String -> rv.trim()
+            else -> ""
+        }
         return Movie(
             id = id,
             title = title,
             genre = genre.ifBlank { "Movie" },
+            language = language,
+            audioLanguage = language,
+            rating = rating,
             releaseYear = year,
             duration = quality,
             posterUrl = poster,

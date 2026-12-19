@@ -2,11 +2,16 @@ package com.mbox.app.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mbox.app.MBoxApplication
 import com.mbox.app.adapters.CategoryChipAdapter
+import com.mbox.app.adapters.EpisodeButtonAdapter
+import com.mbox.app.adapters.MoviePosterAdapter
+import com.mbox.app.models.Movie
+import com.mbox.app.utils.DownloadsManager
 import com.mbox.app.adapters.PlaylistItemAdapter
 import com.mbox.app.databinding.ActivityAnimeDetailBinding
 import com.mbox.app.models.AnimeEpisode
@@ -41,6 +46,45 @@ class AnimeDetailActivity : AppCompatActivity() {
             LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         binding.rvSeasons.adapter = seasonAdapter
 
+        binding.btnShare.setOnClickListener {
+            val title = currentSeries?.title ?: "M BOX Anime"
+            val share = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, title)
+                putExtra(Intent.EXTRA_TEXT, "Watch \"$title\" on M BOX.\n${Constants.OFFICIAL_SITE_URL}")
+            }
+            startActivity(Intent.createChooser(share, "Share"))
+        }
+        binding.btnRemind.setOnClickListener {
+            val series = currentSeries ?: return@setOnClickListener
+            val set = DownloadsManager.toggleReminder(
+                app.cryptoPrefs,
+                DownloadsManager.ReminderItem(
+                    series.id, series.title,
+                    series.posterUrl.ifBlank { series.bannerUrl }, "Anime",
+                    System.currentTimeMillis()
+                )
+            )
+            Toast.makeText(
+                this,
+                if (set) "Release reminder set" else "Release reminder removed",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        val moreAdapter = MoviePosterAdapter(
+            onClick = { m ->
+                startActivity(
+                    Intent(this, AnimeDetailActivity::class.java)
+                        .putExtra(Constants.EXTRA_ANIME_ID, m.id)
+                )
+                finish()
+            },
+            onFavToggle = {}
+        )
+        binding.rvMoreLikeThis.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.rvMoreLikeThis.adapter = moreAdapter
+
         val epAdapter = PlaylistItemAdapter { item ->
             val series = currentSeries ?: return@PlaylistItemAdapter
             val ep = series.orderedEpisodes().find { it.id == item.id } ?: return@PlaylistItemAdapter
@@ -67,6 +111,17 @@ class AnimeDetailActivity : AppCompatActivity() {
                     selectedSeason.toString()
                 )
                 renderEpisodes(series)
+                val more = app.contentRepository.animeList.value
+                    .filter { it.id != series.id }
+                    .map { a ->
+                        Movie(
+                            id = a.id, title = a.title, genre = a.genre,
+                            releaseYear = a.releaseYear, posterUrl = a.posterUrl,
+                            bannerUrl = a.bannerUrl, createdAt = a.createdAt
+                        )
+                    }
+                (binding.rvMoreLikeThis.adapter as? MoviePosterAdapter)
+                    ?.submitList(more.take(15), emptySet())
             }
         }
     }
@@ -74,6 +129,17 @@ class AnimeDetailActivity : AppCompatActivity() {
     private fun renderEpisodes(series: AnimeSeries) {
         val adapter = binding.rvEpisodes.adapter as? PlaylistItemAdapter ?: return
         val seasonEps = series.orderedEpisodes().filter { it.seasonNumber == selectedSeason }
+        val buttonAdapter = EpisodeButtonAdapter { ref ->
+            val ep = series.orderedEpisodes().find { it.id == ref.id }
+                ?: return@EpisodeButtonAdapter
+            openEpisodePlayer(series, ep)
+        }
+        binding.rvEpisodeButtons.layoutManager =
+            androidx.recyclerview.widget.GridLayoutManager(this, 5)
+        binding.rvEpisodeButtons.adapter = buttonAdapter
+        buttonAdapter.submitList(
+            seasonEps.map { EpisodeButtonAdapter.AnimeEpisodeRef(it.id, it.episodeNumber) }
+        )
         adapter.submitList(
             seasonEps.mapIndexed { idx, ep ->
                 val dualTag = if (ep.audioTracks.size > 1) " • Dual Audio (${ep.audioTracks.keys.joinToString("/")})" else ""

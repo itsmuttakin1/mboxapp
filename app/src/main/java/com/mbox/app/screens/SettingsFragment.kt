@@ -1,6 +1,8 @@
 package com.mbox.app.screens
 
 import android.content.Intent
+import android.net.Uri
+import android.view.View
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,7 +16,13 @@ import com.mbox.app.MBoxApplication
 import com.mbox.app.activities.AuthActivity
 import com.mbox.app.activities.ProfileActivity
 import com.mbox.app.ads.SmartLinkAdManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.mbox.app.activities.MainActivity
+import com.mbox.app.activities.MoviePlayerActivity
+import com.mbox.app.adapters.ContinueWatchingAdapter
 import com.mbox.app.databinding.FragmentSettingsBinding
+import com.mbox.app.utils.Constants
+import com.mbox.app.utils.DownloadsManager
 import com.mbox.app.updates.UpdateManager
 import com.mbox.app.utils.ImageUtils
 import com.mbox.app.utils.TimeUtils
@@ -40,8 +48,39 @@ class SettingsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         app = requireActivity().application as MBoxApplication
 
-        binding.tvAppVersion.text = "M BOX v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
+        binding.tvAppVersion.text = "Live TV, Movies & Anime • v${BuildConfig.VERSION_NAME}"
         binding.tvPreferredQuality.text = app.cryptoPrefs.preferredQuality.uppercase()
+        binding.tvSettingsSummary.text =
+            "English • ${app.cryptoPrefs.preferredQuality.replaceFirstChar { it.uppercase() }}"
+
+        val historyAdapter = ContinueWatchingAdapter { progress ->
+            startActivity(
+                Intent(requireContext(), MoviePlayerActivity::class.java)
+                    .putExtra(Constants.EXTRA_MOVIE_ID, progress.movieId)
+            )
+        }
+        binding.rvWatchHistory.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        binding.rvWatchHistory.adapter = historyAdapter
+
+        binding.btnMeSettings.setOnClickListener {
+            binding.sectionSettings.requestFocus()
+        }
+        binding.rowMyList.setOnClickListener {
+            (activity as? MainActivity)?.navigateToSection(MainActivity.Section.VAULT)
+        }
+        binding.rowDownloads.setOnClickListener {
+            (activity as? MainActivity)?.navigateToSection(MainActivity.Section.VAULT)
+        }
+        binding.rowNotices.setOnClickListener {
+            (activity as? MainActivity)?.navigateToSection(MainActivity.Section.NOTICES)
+        }
+        binding.rowOfficialPage.setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.GITHUB_RELEASES_URL)))
+        }
+        binding.rowReminders.setOnClickListener { showRemindersDialog() }
+        refreshLocalCounts()
+
         binding.switchAutoReconnect.isChecked = app.cryptoPrefs.autoReconnect
         binding.switchSubtitles.isChecked = app.cryptoPrefs.subtitlesEnabled
 
@@ -107,8 +146,47 @@ class SettingsFragment : Fragment() {
                 binding.tvSettingsName.text = profile.name
                 binding.tvSettingsUsername.text = "@${profile.username}"
                 ImageUtils.loadAvatar(binding.ivSettingsAvatar, profile.photoBase64)
+                val myList = profile.favoriteMovies.filterValues { it }.size +
+                    profile.favoriteChannels.filterValues { it }.size
+                binding.tvStatMyList.text = myList.toString()
+                binding.tvMyListCount.text = myList.toString()
+                val history = profile.watchProgress.values
+                    .filter { it.positionMs > 5000L }
+                    .sortedByDescending { it.updatedAt }
+                binding.tvStatWatched.text = history.size.toString()
+                binding.rvWatchHistory.visibility = if (history.isEmpty()) View.GONE else View.VISIBLE
+                binding.tvEmptyHistory.visibility = if (history.isEmpty()) View.VISIBLE else View.GONE
+                historyAdapter.submitList(history)
+                refreshLocalCounts()
             }
         }
+    }
+
+    private fun refreshLocalCounts() {
+        val downloads = DownloadsManager.listDownloads(app.cryptoPrefs).size
+        val reminders = DownloadsManager.listReminders(app.cryptoPrefs).size
+        binding.tvStatVault.text = downloads.toString()
+        binding.tvDownloadsCount.text = downloads.toString()
+        binding.tvRemindersCount.text = reminders.toString()
+    }
+
+    private fun showRemindersDialog() {
+        val reminders = DownloadsManager.listReminders(app.cryptoPrefs)
+        val message = if (reminders.isEmpty()) {
+            "No release reminders yet. Open a movie and tap the bell to add one."
+        } else {
+            reminders.joinToString("\n") { "🔔 ${it.title} (${it.type})" }
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Release Reminders")
+            .setMessage(message)
+            .setPositiveButton("Close", null)
+            .show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) refreshLocalCounts()
     }
 
     private fun showNotificationHistoryDialog() {

@@ -75,7 +75,8 @@ class UniversalPlayerManager(
         referer: String = "",
         subtitleUrl: String = "",
         startPositionMs: Long = 0L,
-        isLive: Boolean = false
+        isLive: Boolean = false,
+        extraHeaders: Map<String, String> = emptyMap()
     ): Boolean {
         val exo = player ?: return false
         if (!InputValidator.isSafeStreamUrl(streamUrl)) return false
@@ -111,7 +112,19 @@ class UniversalPlayerManager(
             }
         }
 
-        if (effectiveRef.isNotBlank()) headers["Referer"] = effectiveRef
+        // M BOX API app-key streams: x-api-key + x-mbox-app on every request
+        // (incl. HLS segments via the data source default headers), and
+        // never Origin/Referer (the API blocks app keys that send them).
+        val isMBoxApiStream = cleanUrl.contains("mbox.itsmuttakin.workers.dev") ||
+            extraHeaders.containsKey("x-mbox-app")
+        if (isMBoxApiStream) {
+            headers.putAll(extraHeaders)
+            headers.remove("Origin")
+            headers.remove("Referer")
+            effectiveRef = ""
+        } else if (effectiveRef.isNotBlank()) {
+            headers["Referer"] = effectiveRef
+        }
         extractMacAddress(cleanUrl)?.let { mac ->
             if (!headers.containsKey("Cookie")) {
                 headers["Cookie"] = "mac=$mac; stb_lang=en; timezone=GMT"

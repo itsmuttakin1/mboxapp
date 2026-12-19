@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">M BOX</string>
-    <string name="tagline">Cinematic Live TV &amp; Movies</string>
+    <string name="tagline">Live TV, Movies &amp; Anime</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -52,4 +52,7 @@
     <string name="notification_channel_general_name">M BOX Announcements</string>
     <string name="notification_channel_warnings_id">mbox_warnings</string>
     <string name="notification_channel_warnings_name">Account Notices &amp; Warnings</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_vault">Vault</string>
+    <string name="nav_me">Me</string>
 </resources>

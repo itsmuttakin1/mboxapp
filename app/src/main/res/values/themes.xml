@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.MBox" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/mbox_blue</item>
+        <item name="colorPrimary">@color/mbox_red</item>
         <item name="colorOnPrimary">@color/mbox_white</item>
-        <item name="colorSecondary">@color/mbox_cyan</item>
+        <item name="colorSecondary">@color/mbox_red</item>
         <item name="colorOnSecondary">@color/mbox_bg_primary</item>
-        <item name="colorTertiary">@color/mbox_purple</item>
+        <item name="colorTertiary">@color/mbox_red_dark</item>
         <item name="android:colorBackground">@color/mbox_bg_primary</item>
         <item name="colorSurface">@color/mbox_surface</item>
         <item name="colorOnSurface">@color/mbox_text_primary</item>

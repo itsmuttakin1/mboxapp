@@ -54,7 +54,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="\@viewer"
-                android:textColor="@color/mbox_cyan"
+                android:textColor="@color/mbox_red"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>

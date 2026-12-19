@@ -104,7 +104,7 @@
                 android:layout_marginTop="14dp"
                 android:indeterminate="true"
                 android:visibility="gone"
-                app:indicatorColor="@color/mbox_cyan"
+                app:indicatorColor="@color/mbox_red"
                 app:trackColor="@color/mbox_surface_elevated" />
 
             <TextView

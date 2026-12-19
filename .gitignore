@@ -19,3 +19,13 @@ backend/.firebase/
 .env
 .env.*
 admin-panel/
+
+# Decoded at build time from base64 copies in the repo
+signing/mbox-release.keystore
+gradle/wrapper/gradle-wrapper.jar
+app/src/main/res/mipmap-mdpi/ic_launcher*.png
+app/src/main/res/mipmap-hdpi/ic_launcher*.png
+app/src/main/res/mipmap-xhdpi/ic_launcher*.png
+app/src/main/res/mipmap-xxhdpi/ic_launcher*.png
+app/src/main/res/mipmap-xxxhdpi/ic_launcher*.png
+dist/

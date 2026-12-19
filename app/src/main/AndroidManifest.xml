@@ -69,6 +69,7 @@
 
         <activity
             android:name=".activities.LivePlayerActivity"
+            android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:launchMode="singleTop"
@@ -77,6 +78,7 @@
 
         <activity
             android:name=".activities.MoviePlayerActivity"
+            android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:launchMode="singleTop"
@@ -106,7 +108,7 @@
             android:resource="@drawable/ic_notice" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/mbox_cyan" />
+            android:resource="@color/mbox_red" />
     </application>
 
 </manifest>

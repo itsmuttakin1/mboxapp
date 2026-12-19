@@ -3,7 +3,7 @@
     android:shape="oval">
     <gradient
         android:angle="45"
-        android:endColor="@color/mbox_purple"
-        android:startColor="@color/mbox_cyan" />
+        android:endColor="@color/mbox_red_dark"
+        android:startColor="@color/mbox_red" />
     <padding android:bottom="2dp" android:left="2dp" android:right="2dp" android:top="2dp" />
 </shape>

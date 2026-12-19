@@ -19,8 +19,8 @@ android {
         applicationId = "com.mbox.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -31,12 +31,29 @@ android {
     }
 
     signingConfigs {
+        // Stable M BOX release signing so every GitHub Release APK installs
+        // as an update over the previous one and Google Sign-In keeps one
+        // SHA-1. CI decodes signing/mbox-release.keystore.b64 (or the
+        // MBOX_KEYSTORE_B64 Actions secret, which takes precedence there)
+        // into signing/mbox-release.keystore before building.
+        // A local keystore.properties still overrides everything.
+        val stableKeystore = rootProject.file("signing/mbox-release.keystore")
         if (keystorePropertiesFile.exists() && keystoreProperties.getProperty("storeFile") != null) {
             create("release") {
                 storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        } else if (stableKeystore.exists()) {
+            create("release") {
+                storeFile = stableKeystore
+                storePassword = System.getenv("MBOX_STORE_PASSWORD") ?: "mbox2026"
+                keyAlias = System.getenv("MBOX_KEY_ALIAS") ?: "mbox"
+                keyPassword = System.getenv("MBOX_KEY_PASSWORD") ?: "mbox2026"
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true

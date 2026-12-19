@@ -1,33 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/mbox_bg_primary"
-    android:orientation="vertical"
-    android:padding="16dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Notice Board"
-        android:textColor="@color/mbox_text_primary"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvNotices"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="12dp"
-        android:layout_weight="1" />
-
-    <TextView
-        android:id="@+id/tvEmptyNotices"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="28dp"
-        android:text="No active notices right now."
-        android:textColor="@color/mbox_text_secondary"
-        android:visibility="gone" />
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/mbox_bg_primary" android:orientation="vertical" android:padding="14dp" android:paddingBottom="96dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Notices" android:textColor="#FFFFFF" android:textSize="26sp" android:textStyle="bold" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Announcements from M BOX" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvNotices" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="14dp" />
+    <TextView android:id="@+id/tvEmptyNotices" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_margin="24dp" android:gravity="center" android:text="No notices yet."
+        android:textColor="@color/mbox_text_muted" android:textSize="14sp" android:visibility="gone" />
 </LinearLayout>

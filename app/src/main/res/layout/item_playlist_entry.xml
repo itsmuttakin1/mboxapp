@@ -67,6 +67,6 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_play"
-            app:tint="@color/mbox_cyan" />
+            app:tint="@color/mbox_red" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

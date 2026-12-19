@@ -17,6 +17,7 @@ import com.mbox.app.adapters.ChannelAdapter
 import com.mbox.app.databinding.FragmentLiveTvBinding
 import com.mbox.app.models.Category
 import com.mbox.app.models.Channel
+import com.mbox.app.repositories.ContentRepository
 import com.mbox.app.utils.Constants
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -48,6 +49,27 @@ class LiveTvFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         app = requireActivity().application as MBoxApplication
+        app.contentRepository.refreshLiveTv()
+        binding.tvLiveStatus.setOnClickListener {
+            app.contentRepository.refreshLiveTv(force = true)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            app.contentRepository.liveTvState.collect { state ->
+                val msg = when (state) {
+                    is ContentRepository.LiveTvState.NoKey ->
+                        "Live TV API key is not set yet.\n\nAdmin: open the admin panel → App Settings → \"M BOX App API Key\" and save the Android App key.\n\nTap here to retry."
+                    is ContentRepository.LiveTvState.Maintenance ->
+                        "🛠 ${state.message}\n\nTap here to retry."
+                    is ContentRepository.LiveTvState.PausedOrExpired ->
+                        "Live TV is unavailable.\nContact itsmuttakinofficial.pages.dev"
+                    is ContentRepository.LiveTvState.Error -> "${state.message}\n\nTap here to retry."
+                    is ContentRepository.LiveTvState.Loading -> "Loading live channels…"
+                    is ContentRepository.LiveTvState.Ready -> null
+                }
+                binding.tvLiveStatus.text = msg.orEmpty()
+                binding.tvLiveStatus.visibility = if (msg == null) View.GONE else View.VISIBLE
+            }
+        }
 
         val catAdapter = CategoryChipAdapter { cat ->
             selectedCategory.value = cat.id
@@ -83,13 +105,13 @@ class LiveTvFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             combine(
-                app.contentRepository.categories,
+                app.contentRepository.liveCategories,
                 app.contentRepository.channels,
                 selectedCategory
             ) { cats, channels, sel ->
                 val seenNames = linkedSetOf<String>()
                 val mergedCats = buildList {
-                    cats.filter { it.type == "live" || it.type == "all" }.forEach { c ->
+                    cats.forEach { c ->
                         val key = c.name.trim().lowercase()
                         if (key.isNotBlank() && seenNames.add(key)) {
                             add(c.copy(id = c.name.trim(), name = c.name.trim()))

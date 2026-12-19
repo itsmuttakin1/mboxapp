@@ -39,7 +39,7 @@
                 android:id="@+id/tvNoticeDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/mbox_cyan"
+                android:textColor="@color/mbox_red"
                 android:textSize="12sp" />
         </LinearLayout>
 

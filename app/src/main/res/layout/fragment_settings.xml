@@ -1,191 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/mbox_bg_primary">
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/mbox_bg_primary" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp" android:paddingBottom="110dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <!-- Account Summary Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardProfileSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/mbox_surface"
-            app:cardCornerRadius="18dp"
-            app:strokeColor="@color/mbox_surface_stroke"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="16dp">
-
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/ivSettingsAvatar"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:background="@drawable/bg_avatar_ring"
-                    android:padding="2dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_default_avatar"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvSettingsName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="M BOX User"
-                        android:textColor="@color/mbox_text_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvSettingsUsername"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="\@username"
-                        android:textColor="@color/mbox_cyan"
-                        android:textSize="13sp" />
+        <!-- App card -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_dark" android:orientation="vertical" android:padding="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/ic_mbox_mark" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="M BOX" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvAppVersion" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Live TV, Movies &amp; Anime" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
                 </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Manage"
-                    android:textColor="@color/mbox_cyan"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                <ImageButton android:id="@+id/btnMeSettings" android:layout_width="48dp" android:layout_height="48dp"
+                    android:background="@drawable/bg_circle_dark" android:padding="13dp" android:src="@drawable/ic_settings" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Playback Preferences"
-            android:textColor="@color/mbox_text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardBackgroundColor="@color/mbox_surface"
-            app:cardCornerRadius="16dp"
-            app:strokeColor="@color/mbox_surface_stroke"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:id="@+id/rowPreferredQuality"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Preferred Video Quality"
-                        android:textColor="@color/mbox_text_primary"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/tvPreferredQuality"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Auto"
-                        android:textColor="@color/mbox_cyan"
-                        android:textStyle="bold" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_card_dark" android:gravity="center" android:orientation="vertical" android:paddingVertical="14dp">
+                    <TextView android:id="@+id/tvStatMyList" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="My List" android:textColor="@color/mbox_text_muted" android:textSize="12sp" />
                 </LinearLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchAutoReconnect"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Auto-reconnect live streams"
-                    android:textColor="@color/mbox_text_primary" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchSubtitles"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Enable subtitles by default"
-                    android:textColor="@color/mbox_text_primary" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="10dp" android:layout_weight="1" android:background="@drawable/bg_card_dark" android:gravity="center" android:orientation="vertical" android:paddingVertical="14dp">
+                    <TextView android:id="@+id/tvStatWatched" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Watched" android:textColor="@color/mbox_text_muted" android:textSize="12sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/bg_card_dark" android:gravity="center" android:orientation="vertical" android:paddingVertical="14dp">
+                    <TextView android:id="@+id/tvStatVault" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/mbox_success" android:textSize="22sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Vault" android:textColor="@color/mbox_text_muted" android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Notifications &amp; Updates"
-            android:textColor="@color/mbox_text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+        <!-- Profile -->
+        <LinearLayout android:id="@+id/cardProfileSummary" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:background="@drawable/bg_card_dark" android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">
+            <ImageView android:id="@+id/ivSettingsAvatar" android:layout_width="52dp" android:layout_height="52dp" android:src="@drawable/ic_default_avatar" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/tvSettingsName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:id="@+id/tvSettingsUsername" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
+            </LinearLayout>
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_chevron_right" app:tint="@color/mbox_text_muted" />
+        </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnViewNotificationHistory"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="10dp"
-            android:text="Notification History"
-            android:textColor="@color/mbox_text_primary"
-            app:strokeColor="@color/mbox_surface_stroke" />
+        <!-- History + rows -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card_dark" android:orientation="vertical" android:padding="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_history" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1"
+                    android:text="Watch History" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_chevron_right" app:tint="@color/mbox_text_muted" />
+            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvWatchHistory" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" />
+            <TextView android:id="@+id/tvEmptyHistory" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Nothing watched yet." android:textColor="@color/mbox_text_muted" android:textSize="13sp" android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCheckUpdates"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:text="Check for App Update"
-            android:textColor="@color/mbox_cyan"
-            app:strokeColor="@color/mbox_surface_stroke" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="16dp" android:background="@color/mbox_surface_stroke" />
+            <LinearLayout android:id="@+id/rowMyList" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_bookmark" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1" android:text="My List" android:textColor="#FFFFFF" android:textSize="16sp" />
+                <TextView android:id="@+id/tvMyListCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/mbox_text_muted" android:textSize="15sp" />
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_marginStart="6dp" android:src="@drawable/ic_chevron_right" app:tint="@color/mbox_text_muted" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/rowReminders" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_bell" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1" android:text="Release Reminders" android:textColor="#FFFFFF" android:textSize="16sp" />
+                <TextView android:id="@+id/tvRemindersCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/mbox_text_muted" android:textSize="15sp" />
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_marginStart="6dp" android:src="@drawable/ic_chevron_right" app:tint="@color/mbox_text_muted" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/rowDownloads" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_download" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1" android:text="Offline Downloads" android:textColor="#FFFFFF" android:textSize="16sp" />
+                <TextView android:id="@+id/tvDownloadsCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/mbox_text_muted" android:textSize="15sp" />
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_marginStart="6dp" android:src="@drawable/ic_chevron_right" app:tint="@color/mbox_text_muted" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/rowNotices" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_notice" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1" android:text="Notices &amp; Notifications" android:textColor="#FFFFFF" android:textSize="16sp" />
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_chevron_right" app:tint="@color/mbox_text_muted" />
+            </LinearLayout>
+        </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSettingsSignOut"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="16dp"
-            android:text="@string/sign_out"
-            android:textColor="@color/mbox_danger"
-            app:icon="@drawable/ic_logout"
-            app:iconTint="@color/mbox_danger"
-            app:strokeColor="@color/mbox_danger" />
+        <LinearLayout android:id="@+id/rowOfficialPage" android:layout_width="match_parent" android:layout_height="72dp" android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card_dark" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="18dp">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_globe" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1"
+                android:text="Official Download Page" android:textColor="#FFFFFF" android:textSize="16sp" />
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_chevron_right" app:tint="@color/mbox_text_muted" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvAppVersion"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center"
-            android:textColor="@color/mbox_text_muted"
-            android:textSize="12sp" />
+        <!-- Settings & Playback -->
+        <LinearLayout android:id="@+id/sectionSettings" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card_dark" android:orientation="vertical" android:padding="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_settings" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp"
+                    android:text="Settings &amp; Playback" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:id="@+id/tvSettingsSummary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                    android:text="English • Auto" android:textColor="@color/mbox_text_muted" android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/rowPreferredQuality" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="10dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Preferred Quality" android:textColor="#FFFFFF" android:textSize="15sp" />
+                <TextView android:id="@+id/tvPreferredQuality" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="AUTO" android:textColor="@color/mbox_red" android:textSize="14sp" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Auto Reconnect Live TV" android:textColor="#FFFFFF" android:textSize="15sp" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchAutoReconnect" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Subtitles (CC)" android:textColor="#FFFFFF" android:textSize="15sp" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchSubtitles" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <TextView android:id="@+id/btnViewNotificationHistory" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp"
+                android:background="@drawable/bg_card_dark" android:gravity="center" android:text="Notification History" android:textColor="#FFFFFF" android:textSize="15sp" />
+            <TextView android:id="@+id/btnCheckUpdates" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_dark" android:gravity="center" android:text="Check for Updates" android:textColor="#FFFFFF" android:textSize="15sp" />
+            <TextView android:id="@+id/btnSettingsSignOut" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp"
+                android:background="@drawable/bg_badge_red" android:gravity="center" android:text="Sign Out" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

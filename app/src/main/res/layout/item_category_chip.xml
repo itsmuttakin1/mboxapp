@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/chipCategory"
     style="@style/Widget.Material3.Chip.Filter"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_marginHorizontal="4dp"
-    android:textColor="@color/mbox_text_primary"
-    app:chipBackgroundColor="@color/mbox_surface"
-    app:chipStrokeColor="@color/mbox_surface_stroke"
-    app:chipStrokeWidth="1dp" />
+    android:layout_width="wrap_content" android:layout_height="44dp"
+    android:layout_marginEnd="8dp"
+    android:textColor="@color/chip_text" android:textSize="14sp"
+    app:chipBackgroundColor="@color/chip_bg"
+    app:chipCornerRadius="24dp"
+    app:chipStrokeColor="@color/mbox_surface_stroke" app:chipStrokeWidth="1dp"
+    app:checkedIconVisible="false" />
