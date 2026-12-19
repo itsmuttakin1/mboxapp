@@ -1,14 +1,23 @@
 # M BOX R8 / ProGuard Hardening Rules
 -repackageclasses 'o'
 -allowaccessmodification
--optimizationpasses 5
+-optimizationpasses 7
+-overloadaggressively
 
-# Strip verbose debug logs in release APK
+# Strip verbose, debug, info, and warning logs in release APK
 -assumenosideeffects class android.util.Log {
     public static boolean isLoggable(java.lang.String, int);
     public static int v(...);
     public static int d(...);
     public static int i(...);
+    public static int w(...);
+}
+
+# Remove Kotlin metadata annotations that leak class/property structure
+-assumenosideeffects class kotlin.jvm.internal.Intrinsics {
+    public static void checkNotNullParameter(java.lang.Object, java.lang.String);
+    public static void checkNotNullExpressionValue(java.lang.Object, java.lang.String);
+    public static void checkExpressionValueIsNotNull(java.lang.Object, java.lang.String);
 }
 
 # Keep Firebase Realtime Database & model classes serialized via DataSnapshot.getValue

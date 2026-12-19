@@ -138,17 +138,10 @@ class UniversalPlayerManager(
             }
         }
 
-        // M BOX API app-key streams: x-api-key + x-mbox-app on every request
-        // (incl. HLS segments via the data source default headers), and
-        // never Origin/Referer (the API blocks app keys that send them).
-        val isMBoxApiStream = cleanUrl.contains("mbox.itsmuttakin.workers.dev") ||
-            extraHeaders.containsKey("x-mbox-app")
-        if (isMBoxApiStream) {
+        if (extraHeaders.isNotEmpty()) {
             headers.putAll(extraHeaders)
-            headers.remove("Origin")
-            headers.remove("Referer")
-            effectiveRef = ""
-        } else if (effectiveRef.isNotBlank()) {
+        }
+        if (effectiveRef.isNotBlank()) {
             headers["Referer"] = effectiveRef
         }
         extractMacAddress(cleanUrl)?.let { mac ->

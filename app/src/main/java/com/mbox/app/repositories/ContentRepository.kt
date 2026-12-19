@@ -16,7 +16,6 @@ import com.mbox.app.models.Notice
 import com.mbox.app.models.PlayerConfig
 import com.mbox.app.models.Playlist
 import com.mbox.app.models.PlaylistItem
-import com.mbox.app.api.LiveTvApi
 import com.mbox.app.security.CryptoPrefs
 import com.mbox.app.security.InputValidator
 import com.mbox.app.utils.M3uParser
@@ -51,32 +50,12 @@ class ContentRepository(
     private val _categories = MutableStateFlow<List<Category>>(emptyList())
     val categories: StateFlow<List<Category>> = _categories.asStateFlow()
 
-    // Live TV combines M BOX API channels with direct Firebase RTDB channels.
-    private val _apiChannels = MutableStateFlow<List<Channel>>(emptyList())
-    private val _dbChannels = MutableStateFlow<List<Channel>>(emptyList())
+    // Live TV channels loaded directly from Firebase Realtime Database.
     private val _channels = MutableStateFlow<List<Channel>>(emptyList())
     val channels: StateFlow<List<Channel>> = _channels.asStateFlow()
 
     private val _liveCategories = MutableStateFlow<List<Category>>(emptyList())
     val liveCategories: StateFlow<List<Category>> = _liveCategories.asStateFlow()
-
-    sealed class LiveTvState {
-        data object Loading : LiveTvState()
-        data object NoKey : LiveTvState()
-        data object Ready : LiveTvState()
-        data class Maintenance(val message: String) : LiveTvState()
-        data class PausedOrExpired(val code: String) : LiveTvState()
-        data class Error(val message: String) : LiveTvState()
-    }
-
-    private val _liveTvState = MutableStateFlow<LiveTvState>(LiveTvState.Loading)
-    val liveTvState: StateFlow<LiveTvState> = _liveTvState.asStateFlow()
-
-    @Volatile
-    private var liveTvApiKey: String = ""
-    @Volatile
-    private var lastLiveTvFetchMs: Long = 0L
-    private val repoScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _primaryMovies = MutableStateFlow<List<Movie>>(emptyList())
     private val _legacyMovies = MutableStateFlow<List<Movie>>(emptyList())
@@ -161,27 +140,12 @@ class ContentRepository(
                 c.getValue(Category::class.java)?.copy(id = c.key.orEmpty())
             }.filter { it.enabled }.sortedBy { it.order }
         }
-        // Direct Firebase Realtime Database channels (fallback & primary when API is unavailable).
+        // Direct Firebase Realtime Database channels.
         attachSingle("channels") { snap ->
-            _dbChannels.value = snap.children.mapNotNull { c ->
+            _channels.value = snap.children.mapNotNull { c ->
                 c.getValue(Channel::class.java)?.copy(id = c.key.orEmpty())
             }.filter { it.enabled && it.streamUrl.isNotBlank() }
                 .sortedWith(compareByDescending<Channel> { it.featured || it.position.equals("top", true) }.thenBy { it.order })
-            mergeChannels()
-            if (_dbChannels.value.isNotEmpty() && _liveTvState.value is LiveTvState.NoKey) {
-                _liveTvState.value = LiveTvState.Ready
-            }
-        }
-        // API key for Live TV: settings/mboxApiKey (admin panel
-        // "M BOX App API Key" card). Logged-in users can read settings.
-        attachSingle("settings") { snap ->
-            val key = snap.child("mboxApiKey").getValue(String::class.java)?.trim().orEmpty()
-            if (key != liveTvApiKey) {
-                liveTvApiKey = key
-                refreshLiveTv(force = true)
-            } else if (key.isBlank()) {
-                _liveTvState.value = if (_dbChannels.value.isNotEmpty()) LiveTvState.Ready else LiveTvState.NoKey
-            }
         }
         attachSingle("movies") { snap ->
             _primaryMovies.value = snap.children.mapNotNull { c ->
@@ -302,91 +266,6 @@ class ContentRepository(
         _localPlaylists.value = updated
         persistLocalPlaylists(updated)
         mergePlaylists()
-    }
-
-    /** Headers the player must send on M BOX API stream requests. */
-    fun liveTvStreamHeaders(): Map<String, String> {
-        val key = liveTvApiKey.trim()
-        return if (key.isBlank()) {
-            mapOf("x-mbox-app" to LiveTvApi.APP_PACKAGE)
-        } else {
-            mapOf("x-api-key" to key, "x-mbox-app" to LiveTvApi.APP_PACKAGE)
-        }
-    }
-
-    /** (Re)load Live TV channels + categories from the M BOX API, preserving Firebase DB channels. */
-    fun refreshLiveTv(force: Boolean = false) {
-        val now = System.currentTimeMillis()
-        if (!force && now - lastLiveTvFetchMs < 15 * 60 * 1000L &&
-            _liveTvState.value is LiveTvState.Ready && _apiChannels.value.isNotEmpty()
-        ) {
-            return
-        }
-        lastLiveTvFetchMs = now
-        val key = liveTvApiKey
-        if (key.isBlank()) {
-            _apiChannels.value = emptyList()
-            mergeChannels()
-            _liveTvState.value = if (_dbChannels.value.isNotEmpty()) LiveTvState.Ready else LiveTvState.NoKey
-            return
-        }
-        if (_channels.value.isEmpty()) _liveTvState.value = LiveTvState.Loading
-        repoScope.launch {
-            when (val result = LiveTvApi.fetchLiveTv(key)) {
-                is LiveTvApi.Result.Success -> {
-                    _apiChannels.value = result.channels
-                    _liveCategories.value = result.categories
-                    mergeChannels()
-                    _liveTvState.value = LiveTvState.Ready
-                }
-                LiveTvApi.Result.NoKey -> {
-                    _apiChannels.value = emptyList()
-                    mergeChannels()
-                    _liveTvState.value = if (_dbChannels.value.isNotEmpty()) LiveTvState.Ready else LiveTvState.NoKey
-                }
-                is LiveTvApi.Result.Maintenance -> {
-                    _liveTvState.value = if (_dbChannels.value.isNotEmpty()) LiveTvState.Ready else LiveTvState.Maintenance(result.message)
-                }
-                is LiveTvApi.Result.PausedOrExpired -> {
-                    _apiChannels.value = emptyList()
-                    mergeChannels()
-                    _liveTvState.value = if (_dbChannels.value.isNotEmpty()) LiveTvState.Ready else LiveTvState.PausedOrExpired(result.code)
-                }
-                is LiveTvApi.Result.Error -> {
-                    mergeChannels()
-                    _liveTvState.value = if (_dbChannels.value.isNotEmpty()) LiveTvState.Ready else LiveTvState.Error(result.message)
-                }
-            }
-        }
-    }
-
-    /** Looks up a direct Firebase RTDB channel matching the given API channel (by id or name). */
-    fun findDbChannelFallback(channel: Channel): Channel? {
-        val dbList = _dbChannels.value
-        if (dbList.isEmpty()) return null
-        val targetName = channel.name.trim().lowercase()
-        return dbList.firstOrNull { it.id == channel.id && it.streamUrl != channel.streamUrl }
-            ?: dbList.firstOrNull { it.name.trim().lowercase() == targetName && it.streamUrl != channel.streamUrl }
-    }
-
-    private fun mergeChannels() {
-        val seenIds = linkedSetOf<String>()
-        val seenNames = linkedSetOf<String>()
-        val combined = buildList {
-            _apiChannels.value.forEach { ch ->
-                val norm = ch.name.trim().lowercase()
-                if (seenIds.add(ch.id) && (norm.isBlank() || seenNames.add(norm))) {
-                    add(ch)
-                }
-            }
-            _dbChannels.value.forEach { ch ->
-                val norm = ch.name.trim().lowercase()
-                if (seenIds.add(ch.id) && (norm.isBlank() || seenNames.add(norm))) {
-                    add(ch)
-                }
-            }
-        }
-        _channels.value = combined
     }
 
     private fun mergeMovies() {

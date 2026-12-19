@@ -24,8 +24,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "FIREBASE_DB_URL", "\"https://mrghost-53f84-default-rtdb.asia-southeast1.firebasedatabase.app\"")
-        buildConfigField("String", "FUNCTIONS_REGION", "\"asia-southeast1\"")
+        // Sensitive Firebase endpoints are decoded at runtime via SecretVault
         // Optional fallback Web Client ID if default_web_client_id is not yet in google-services.json
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${keystoreProperties.getProperty("googleWebClientId", "")}\"")
     }

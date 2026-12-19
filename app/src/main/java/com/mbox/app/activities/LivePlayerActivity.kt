@@ -54,7 +54,6 @@ class LivePlayerActivity : AppCompatActivity() {
 
     private var currentUrlKey: String = "auto"
     private var activeStreamUrl: String = ""
-    private var dbFallbackTriedForId: String = ""
     private var isFullscreen = false
     private var isLocked = false
     private var retryCount = 0
@@ -340,8 +339,7 @@ class LivePlayerActivity : AppCompatActivity() {
             return
         }
         val ok = playerManager.prepareStream(
-            streamUrl = url, userAgent = ua, referer = ref, isLive = true,
-            extraHeaders = app.contentRepository.liveTvStreamHeaders()
+            streamUrl = url, userAgent = ua, referer = ref, isLive = true
         )
         if (!ok) {
             showStreamError("Could not initialize playback for this URL.")
@@ -392,17 +390,6 @@ class LivePlayerActivity : AppCompatActivity() {
 
             override fun onPlayerError(error: PlaybackException) {
                 binding.progressBuffer.visibility = View.GONE
-                val ch = currentChannel
-                if (ch != null && dbFallbackTriedForId != ch.id) {
-                    val fallback = app.contentRepository.findDbChannelFallback(ch)
-                    if (fallback != null && fallback.streamUrl.isNotBlank()) {
-                        dbFallbackTriedForId = ch.id
-                        retryCount = 0
-                        currentChannel = fallback.copy(id = ch.id)
-                        loadStream(fallback.streamUrl, fallback.userAgent, fallback.referer)
-                        return
-                    }
-                }
                 val desc = playerManager.describePlaybackError(error)
                 val maxRetries = app.contentRepository.playerConfig.value.maxRetryCount.coerceIn(0, 5)
                 if (app.cryptoPrefs.autoReconnect &&

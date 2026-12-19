@@ -15,6 +15,7 @@ import com.mbox.app.repositories.ContentRepository
 import com.mbox.app.repositories.UserRepository
 import com.mbox.app.security.CryptoPrefs
 import com.mbox.app.security.IntegrityVerifier
+import com.mbox.app.security.SecretVault
 import com.mbox.app.utils.NetworkMonitor
 
 class MBoxApplication : Application() {
@@ -45,7 +46,7 @@ class MBoxApplication : Application() {
         FirebaseApp.initializeApp(this)
         AppCheckInstaller.install()
 
-        firebaseDatabase = FirebaseDatabase.getInstance(BuildConfig.FIREBASE_DB_URL).apply {
+        firebaseDatabase = FirebaseDatabase.getInstance(SecretVault.firebaseDbUrl()).apply {
             try {
                 setPersistenceEnabled(true)
             } catch (_: Exception) {
@@ -53,7 +54,7 @@ class MBoxApplication : Application() {
             }
         }
         firebaseAuth = FirebaseAuth.getInstance()
-        firebaseFunctions = FirebaseFunctions.getInstance(BuildConfig.FUNCTIONS_REGION)
+        firebaseFunctions = FirebaseFunctions.getInstance(SecretVault.functionsRegion())
 
         cryptoPrefs = CryptoPrefs(this)
         networkMonitor = NetworkMonitor(this)

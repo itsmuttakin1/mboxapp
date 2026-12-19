@@ -60,7 +60,6 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         app = requireActivity().application as MBoxApplication
-        app.contentRepository.refreshLiveTv()
 
         binding.tvNewReleasesTitle.text =
             "New Releases ${Calendar.getInstance().get(Calendar.YEAR)}"
@@ -185,32 +184,12 @@ class HomeFragment : Fragment() {
         }
         binding.btnAllNew.setOnClickListener(openMovies)
         binding.btnAllTrending.setOnClickListener(openMovies)
-        binding.tvLiveStatus.setOnClickListener { app.contentRepository.refreshLiveTv(force = true) }
+        binding.tvLiveStatus.visibility = View.GONE
 
         binding.swipeHome.setOnRefreshListener {
             viewLifecycleOwner.lifecycleScope.launch {
                 app.contentRepository.fetchStartupConfigs()
-                app.contentRepository.refreshLiveTv(force = true)
                 binding.swipeHome.isRefreshing = false
-            }
-        }
-
-        // Live TV state message (no key / maintenance / paused / error)
-        viewLifecycleOwner.lifecycleScope.launch {
-            app.contentRepository.liveTvState.collect { state ->
-                val msg = when (state) {
-                    is ContentRepository.LiveTvState.NoKey ->
-                        "Live TV API key is not set yet. Admin: open the admin panel → App Settings → \"M BOX App API Key\" and save the key. Tap to retry."
-                    is ContentRepository.LiveTvState.Maintenance ->
-                        "🛠 ${state.message}\nTap to retry."
-                    is ContentRepository.LiveTvState.PausedOrExpired ->
-                        "Live TV is unavailable. Contact itsmuttakinofficial.pages.dev"
-                    is ContentRepository.LiveTvState.Error -> "${state.message}\nTap to retry."
-                    is ContentRepository.LiveTvState.Loading -> "Loading live channels…"
-                    is ContentRepository.LiveTvState.Ready -> null
-                }
-                binding.tvLiveStatus.text = msg.orEmpty()
-                binding.tvLiveStatus.visibility = if (msg == null) View.GONE else View.VISIBLE
             }
         }
 

@@ -49,26 +49,7 @@ class LiveTvFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         app = requireActivity().application as MBoxApplication
-        app.contentRepository.refreshLiveTv()
-        binding.tvLiveStatus.setOnClickListener {
-            app.contentRepository.refreshLiveTv(force = true)
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            combine(
-                app.contentRepository.liveTvState,
-                app.contentRepository.channels
-            ) { state, channels -> state to channels }.collect { (state, channels) ->
-                val msg = when {
-                    channels.isNotEmpty() -> null
-                    state is ContentRepository.LiveTvState.Maintenance -> state.message
-                    state is ContentRepository.LiveTvState.Error -> "${state.message}\nTap to retry."
-                    state is ContentRepository.LiveTvState.Loading -> "Loading live channels…"
-                    else -> null
-                }
-                binding.tvLiveStatus.text = msg.orEmpty()
-                binding.tvLiveStatus.visibility = if (msg == null) View.GONE else View.VISIBLE
-            }
-        }
+        binding.tvLiveStatus.visibility = View.GONE
 
         val catAdapter = CategoryChipAdapter { cat ->
             selectedCategory.value = cat.id

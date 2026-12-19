@@ -46,7 +46,7 @@ class FirebaseAuthManager(
         if (fromRes.isNotBlank()) return fromRes
         val fromBuildConfig = BuildConfig.GOOGLE_WEB_CLIENT_ID.trim()
         if (fromBuildConfig.isNotBlank()) return fromBuildConfig
-        return "577800510502-d7tt99sh5k9oiajif3ajlf15b3gfqt4b.apps.googleusercontent.com"
+        return com.mbox.app.security.SecretVault.googleWebClientId()
     }
 
     suspend fun signInWithGoogle(activityContext: Context, forceAccountChooser: Boolean = true): GoogleSignInResult {
