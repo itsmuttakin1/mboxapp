@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">M BOX</string>
+    <string name="tagline">Cinematic Live TV &amp; Movies</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_live_tv">Live TV</string>
+    <string name="nav_movies">Movies</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_notices">Notices</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Auth & Onboarding -->
+    <string name="sign_in_title">Welcome to M BOX</string>
+    <string name="sign_in_subtitle">Stream Live TV, Movies, and custom playlists in a secure, cinematic player.</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="switch_account">Switch Account</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="profile_setup_title">Complete Your Profile</string>
+    <string name="profile_setup_subtitle">Set up your M BOX identity to continue</string>
+    <string name="full_name_hint">Full Name</string>
+    <string name="username_hint">Unique Username</string>
+    <string name="email_label">Google Account (Read-only)</string>
+    <string name="complete_profile_btn">Save &amp; Continue</string>
+    <string name="username_taken">Username Already Taken</string>
+    <string name="username_available">Username Available</string>
+    <string name="username_rules">3–20 chars: lowercase letters, numbers, or underscores</string>
+
+    <!-- Ads -->
+    <string name="skip_ads">Skip Ads</string>
+    <string name="sponsored_ad">Sponsored Startup</string>
+
+    <!-- Player -->
+    <string name="live_badge">LIVE</string>
+    <string name="quality_auto">Auto</string>
+    <string name="quality_single">Original (Single Quality)</string>
+    <string name="controls_locked">Screen Locked — Tap unlock to control</string>
+    <string name="reconnecting_stream">Reconnecting stream…</string>
+    <string name="playback_error_generic">Unable to play this stream. Please try again or switch quality.</string>
+
+    <!-- Updates & Restrictions -->
+    <string name="update_now">Update Now</string>
+    <string name="update_later">Later</string>
+    <string name="account_restricted_title">Account Restricted</string>
+    <string name="maintenance_title">Scheduled Maintenance</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_general_id">mbox_general</string>
+    <string name="notification_channel_general_name">M BOX Announcements</string>
+    <string name="notification_channel_warnings_id">mbox_warnings</string>
+    <string name="notification_channel_warnings_name">Account Notices &amp; Warnings</string>
+</resources>

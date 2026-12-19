@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_home" />
+    <item
+        android:id="@+id/nav_live_tv"
+        android:icon="@drawable/ic_live_tv"
+        android:title="@string/nav_live_tv" />
+    <item
+        android:id="@+id/nav_movies"
+        android:icon="@drawable/ic_movies"
+        android:title="@string/nav_movies" />
+    <item
+        android:id="@+id/nav_playlists"
+        android:icon="@drawable/ic_playlist"
+        android:title="@string/nav_playlists" />
+    <item
+        android:id="@+id/nav_favorites"
+        android:icon="@drawable/ic_favorite"
+        android:title="@string/nav_favorites" />
+</menu>

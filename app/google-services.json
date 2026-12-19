@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "577800510502",
+    "firebase_url": "https://mrghost-53f84-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "mrghost-53f84",
+    "storage_bucket": "mrghost-53f84.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:577800510502:android:9a5012f1f1bc5bfb331ae7",
+        "android_client_info": {
+          "package_name": "com.mbox.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "577800510502-610lnk2tq1jd105u0d9ej88dsgargukg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mbox.app",
+            "certificate_hash": "679404c4abf1a86ec586d8792f63067f9219c7ad"
+          }
+        },
+        {
+          "client_id": "577800510502-d7tt99sh5k9oiajif3ajlf15b3gfqt4b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHgSx5oEAcP9XjyuP0lnfxhxA4BSaP4j4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "577800510502-d7tt99sh5k9oiajif3ajlf15b3gfqt4b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

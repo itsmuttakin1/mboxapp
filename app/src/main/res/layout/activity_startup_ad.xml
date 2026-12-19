@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mbox_bg_primary">
+
+    <!-- Top Branded Ad Bar -->
+    <LinearLayout
+        android:id="@+id/topAdBar"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
+        android:background="@color/mbox_bg_secondary"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="30dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_mbox_logo" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_card_glass"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="Ad"
+            android:textColor="@color/mbox_text_secondary"
+            android:textSize="11sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvCountdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:text="10s"
+            android:textColor="@color/mbox_cyan"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSkipAds"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:enabled="false"
+            android:text="@string/skip_ads"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            app:backgroundTint="@color/mbox_blue"
+            app:cornerRadius="10dp" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progressCountdown"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:progress="0"
+        app:indicatorColor="@color/mbox_cyan"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topAdBar"
+        app:trackColor="@color/mbox_surface" />
+
+    <WebView
+        android:id="@+id/webViewAd"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/progressCountdown" />
+
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/progressWebLoading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        app:indicatorColor="@color/mbox_cyan"
+        app:layout_constraintBottom_toBottomOf="@id/webViewAd"
+        app:layout_constraintEnd_toEndOf="@id/webViewAd"
+        app:layout_constraintStart_toStartOf="@id/webViewAd"
+        app:layout_constraintTop_toTopOf="@id/webViewAd" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

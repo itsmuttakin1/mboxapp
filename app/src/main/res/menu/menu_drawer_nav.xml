@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/drawer_home"
+            android:icon="@drawable/ic_home"
+            android:title="@string/nav_home" />
+        <item
+            android:id="@+id/drawer_live_tv"
+            android:icon="@drawable/ic_live_tv"
+            android:title="@string/nav_live_tv" />
+        <item
+            android:id="@+id/drawer_movies"
+            android:icon="@drawable/ic_movies"
+            android:title="@string/nav_movies" />
+        <item
+            android:id="@+id/drawer_playlists"
+            android:icon="@drawable/ic_playlist"
+            android:title="@string/nav_playlists" />
+        <item
+            android:id="@+id/drawer_favorites"
+            android:icon="@drawable/ic_favorite"
+            android:title="@string/nav_favorites" />
+        <item
+            android:id="@+id/drawer_notices"
+            android:icon="@drawable/ic_notice"
+            android:title="@string/nav_notices" />
+        <item
+            android:id="@+id/drawer_search"
+            android:icon="@drawable/ic_search"
+            android:title="@string/nav_search" />
+        <item
+            android:id="@+id/drawer_settings"
+            android:icon="@drawable/ic_settings"
+            android:title="@string/nav_settings" />
+    </group>
+</menu>
