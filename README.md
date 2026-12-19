@@ -53,9 +53,14 @@ offline; background and logout go offline immediately.
 
 ## Build & release
 
-GitHub Actions (`.github/workflows/build-release.yml`) builds the release
-APK on every push to `main` / tag and publishes it to the **v2.0** GitHub
-Release as `M-BOX-v2.0.apk`.
+GitHub Actions builds the release APK on every push to `main` / tag and
+publishes it to the **v2.0** GitHub Release as `M-BOX-v2.0.apk`.
+
+> One-time setup (the GitHub App used for pushes cannot write workflow
+> files): in this repo on github.com, **Add file → Create new file**, name
+> it `.github/workflows/build-release.yml`, paste the contents of
+> [`docs/github-actions-build-release.yml`](docs/github-actions-build-release.yml),
+> and commit. The workflow then runs automatically on that commit.
 
 Locally: `./gradlew assembleRelease` (JDK 17, Android SDK 36). The wrapper
 jar, launcher PNGs and the stable signing keystore are stored
