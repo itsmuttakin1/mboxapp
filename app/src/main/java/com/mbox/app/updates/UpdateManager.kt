@@ -28,6 +28,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 object UpdateManager {
 
@@ -54,6 +55,11 @@ object UpdateManager {
         val tvMsg = view.findViewById<TextView>(R.id.tvUpdateMessage)
         val btnUpdateNow = view.findViewById<MaterialButton>(R.id.btnUpdateNow)
         val btnLater = view.findViewById<MaterialButton>(R.id.btnUpdateLater)
+        val layoutProgress = view.findViewById<View>(R.id.layoutUpdateProgress)
+        val progressBar = view.findViewById<LinearProgressIndicator>(R.id.progressUpdateDownload)
+        val tvProgressSize = view.findViewById<TextView>(R.id.tvUpdateProgressSize)
+        val tvProgressPercent = view.findViewById<TextView>(R.id.tvUpdateProgressPercent)
+        val tvError = view.findViewById<TextView>(R.id.tvUpdateError)
 
         tvBadge.text = "v${config.latestVersion}"
         val msg = config.updateMessage.trim()
@@ -71,16 +77,90 @@ object UpdateManager {
 
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-        btnUpdateNow.setOnClickListener {
+        var downloadedApk: File? = null
+        var downloading = false
+
+        fun startDownload() {
+            if (downloading) return
             if (config.updateUrl.isBlank() || !InputValidator.isSafeWebUrl(config.updateUrl)) {
-                Toast.makeText(activity, "Update link unavailable", Toast.LENGTH_SHORT).show()
+                tvError.visibility = View.VISIBLE
+                tvError.text = "Update link unavailable. Please try again later."
+                return
+            }
+            if (!isApkUrl(config.updateUrl)) {
+                // Safe browser fallback for hosted release page / Play Store links
+                activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(config.updateUrl)))
                 if (!config.forceUpdate) {
                     dialog.dismiss()
                     onLaterOrDone()
                 }
+                return
+            }
+            downloading = true
+            downloadedApk = null
+            tvError.visibility = View.GONE
+            layoutProgress.visibility = View.VISIBLE
+            progressBar.isIndeterminate = true
+            progressBar.progress = 0
+            tvProgressPercent.text = "0%"
+            tvProgressSize.text = "Preparing download\u2026"
+            btnUpdateNow.isEnabled = false
+            btnUpdateNow.text = "Downloading\u2026"
+            btnLater.visibility = View.GONE
+            dialog.setCancelable(false)
+
+            scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    downloadApkToCache(activity, config.updateUrl) { downloaded, total ->
+                        activity.runOnUiThread {
+                            if (total > 0) {
+                                val percent = ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
+                                if (progressBar.isIndeterminate) progressBar.isIndeterminate = false
+                                progressBar.setProgressCompat(percent, true)
+                                tvProgressPercent.text = "$percent%"
+                                tvProgressSize.text = "${formatMb(downloaded)} / ${formatMb(total)}"
+                            } else {
+                                progressBar.isIndeterminate = true
+                                tvProgressPercent.text = ""
+                                tvProgressSize.text = "Downloaded ${formatMb(downloaded)}"
+                            }
+                        }
+                    }
+                }
+                downloading = false
+                if (activity.isFinishing || activity.isDestroyed) return@launch
+                result.onSuccess { apkFile ->
+                    downloadedApk = apkFile
+                    progressBar.isIndeterminate = false
+                    progressBar.setProgressCompat(100, true)
+                    tvProgressPercent.text = "100%"
+                    tvProgressSize.text = "Download complete \u2022 ${formatMb(apkFile.length())}"
+                    btnUpdateNow.isEnabled = true
+                    btnUpdateNow.text = "Install / Update"
+                    if (!config.forceUpdate && config.optionalUpdate) {
+                        btnLater.visibility = View.VISIBLE
+                        dialog.setCancelable(true)
+                    }
+                }.onFailure { err ->
+                    layoutProgress.visibility = View.GONE
+                    tvError.visibility = View.VISIBLE
+                    tvError.text = "Download failed: ${err.localizedMessage ?: "network error"}. Check your connection and try again."
+                    btnUpdateNow.isEnabled = true
+                    btnUpdateNow.text = "Retry Download"
+                    if (!config.forceUpdate && config.optionalUpdate) {
+                        btnLater.visibility = View.VISIBLE
+                        dialog.setCancelable(true)
+                    }
+                }
+            }
+        }
+
+        btnUpdateNow.setOnClickListener {
+            val apk = downloadedApk
+            if (apk != null && apk.exists()) {
+                installApk(activity, apk)
             } else {
-                dialog.dismiss()
-                startApkDownloadAndInstall(activity, config.updateUrl, config.forceUpdate, scope, onLaterOrDone)
+                startDownload()
             }
         }
 
@@ -115,91 +195,68 @@ object UpdateManager {
             .start()
     }
 
-    private fun startApkDownloadAndInstall(
-        activity: Activity,
-        urlString: String,
-        forceUpdate: Boolean,
-        scope: CoroutineScope,
-        onComplete: () -> Unit
-    ) {
-        if (!urlString.lowercase().endsWith(".apk") && !urlString.contains("apk", ignoreCase = true)) {
-            // Safe browser fallback for hosted release page / Play Store links
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(urlString))
-            activity.startActivity(intent)
-            if (!forceUpdate) onComplete()
-            return
-        }
-
-        val progressView = LayoutInflater.from(activity).inflate(R.layout.dialog_download_progress, null)
-        val progressBar = progressView.findViewById<LinearProgressIndicator>(R.id.progressDownload)
-        val tvPercent = progressView.findViewById<TextView>(R.id.tvDownloadStatus)
-
-        val dialog: AlertDialog = MaterialAlertDialogBuilder(activity)
-            .setTitle("Downloading M BOX Update")
-            .setView(progressView)
-            .setCancelable(false)
-            .show()
-
-        scope.launch {
-            val apkResult = withContext(Dispatchers.IO) {
-                downloadApkToCache(activity, urlString) { percent ->
-                    activity.runOnUiThread {
-                        progressBar.isIndeterminate = percent < 0
-                        if (percent >= 0) {
-                            progressBar.progress = percent
-                            tvPercent.text = "Downloading… $percent%"
-                        }
-                    }
-                }
-            }
-            dialog.dismiss()
-            apkResult.onSuccess { apkFile ->
-                installApk(activity, apkFile)
-                if (!forceUpdate) onComplete()
-            }.onFailure { err ->
-                Toast.makeText(
-                    activity,
-                    "Update download failed: ${err.localizedMessage}",
-                    Toast.LENGTH_LONG
-                ).show()
-                if (!forceUpdate) onComplete()
-            }
-        }
+    private fun isApkUrl(urlString: String): Boolean {
+        val clean = urlString.substringBefore('?').substringBefore('#')
+        return clean.lowercase().endsWith(".apk") || urlString.contains("apk", ignoreCase = true)
     }
+
+    private fun formatMb(bytes: Long): String =
+        String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
 
     private fun downloadApkToCache(
         context: Context,
         urlString: String,
-        onProgress: (Int) -> Unit
+        onProgress: (downloaded: Long, total: Long) -> Unit
     ): Result<File> {
         return try {
             val dir = File(context.cacheDir, "updates").apply { mkdirs() }
             val outFile = File(dir, "mbox_update.apk")
+            val partFile = File(dir, "mbox_update.apk.part")
+            if (partFile.exists()) partFile.delete()
             val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 15000
                 readTimeout = 30000
                 instanceFollowRedirects = true
+                setRequestProperty("Accept-Encoding", "identity")
+                setRequestProperty("User-Agent", "MBOX-Android-Updater")
             }
             conn.connect()
             if (conn.responseCode !in 200..299) {
+                conn.disconnect()
                 return Result.failure(IllegalStateException("HTTP ${conn.responseCode}"))
             }
             val total = conn.contentLengthLong
+            var downloaded = 0L
+            var lastUiUpdate = 0L
+            var lastPercent = -1
+            onProgress(0L, total)
             conn.inputStream.use { input ->
-                FileOutputStream(outFile).use { output ->
-                    val buffer = ByteArray(8192)
+                FileOutputStream(partFile).use { output ->
+                    val buffer = ByteArray(64 * 1024)
                     var read: Int
-                    var downloaded = 0L
                     while (input.read(buffer).also { read = it } != -1) {
                         output.write(buffer, 0, read)
                         downloaded += read
-                        if (total > 0) {
-                            onProgress(((downloaded * 100L) / total).toInt().coerceIn(0, 100))
-                        } else {
-                            onProgress(-1)
+                        val now = System.currentTimeMillis()
+                        val percent = if (total > 0) ((downloaded * 100L) / total).toInt() else -1
+                        if (percent != lastPercent || now - lastUiUpdate >= 150L) {
+                            lastPercent = percent
+                            lastUiUpdate = now
+                            onProgress(downloaded, total)
                         }
                     }
+                    output.flush()
                 }
+            }
+            onProgress(downloaded, total)
+            if (downloaded <= 0L || (total > 0 && downloaded < total)) {
+                partFile.delete()
+                return Result.failure(IllegalStateException("incomplete download"))
+            }
+            if (outFile.exists()) outFile.delete()
+            if (!partFile.renameTo(outFile)) {
+                partFile.copyTo(outFile, overwrite = true)
+                partFile.delete()
             }
             Result.success(outFile)
         } catch (e: Exception) {
