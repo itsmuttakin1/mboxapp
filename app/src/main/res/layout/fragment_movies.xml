@@ -19,47 +19,9 @@
     </LinearLayout>
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvMovieCategories" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="14dp" android:clipToPadding="false" android:paddingHorizontal="14dp" />
-    <LinearLayout android:id="@+id/cardMovieRequest" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginHorizontal="14dp" android:layout_marginTop="14dp" android:background="@drawable/bg_card_dark"
-        android:orientation="vertical" android:padding="16dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Request Movie / Anime"
-            android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-            android:lineSpacingExtra="3dp"
-            android:text="I work on this project alone, so it&apos;s not possible to upload every movie/series. Please comment below which movie or anime you want, and I&apos;ll try to add it."
-            android:textColor="@color/mbox_text_secondary" android:textSize="13sp" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
-            <TextView android:id="@+id/chipRequestMovie" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:background="@drawable/bg_chip_selected" android:clickable="true" android:focusable="true"
-                android:paddingHorizontal="16dp" android:paddingVertical="7dp" android:text="Movie"
-                android:textColor="#000000" android:textSize="13sp" android:textStyle="bold" />
-            <TextView android:id="@+id/chipRequestAnime" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:background="@drawable/bg_chip_dark" android:clickable="true" android:focusable="true"
-                android:paddingHorizontal="16dp" android:paddingVertical="7dp" android:text="Anime"
-                android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
-            <TextView android:id="@+id/chipRequestSeries" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:background="@drawable/bg_chip_dark" android:clickable="true" android:focusable="true"
-                android:paddingHorizontal="16dp" android:paddingVertical="7dp" android:text="Series"
-                android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
-            android:gravity="center_vertical" android:orientation="horizontal">
-            <EditText android:id="@+id/etRequestTitle" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1"
-                android:background="@drawable/bg_search_pill" android:hint="Movie / Anime name…" android:imeOptions="actionDone"
-                android:inputType="textCapWords" android:maxLength="120" android:maxLines="1" android:paddingHorizontal="16dp"
-                android:textColor="#FFFFFF" android:textColorHint="@color/mbox_text_muted" android:textSize="14sp" />
-            <TextView android:id="@+id/btnSubmitRequest" android:layout_width="wrap_content" android:layout_height="50dp"
-                android:layout_marginStart="10dp" android:background="@drawable/bg_button_gradient" android:clickable="true"
-                android:focusable="true" android:gravity="center" android:paddingHorizontal="20dp" android:text="Submit"
-                android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
-        </LinearLayout>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp"
-            android:text="My Requests" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
-        <TextView android:id="@+id/tvMyRequestsEmpty" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:text="No requests yet." android:textColor="@color/mbox_text_muted" android:textSize="13sp" />
-        <LinearLayout android:id="@+id/llMyRequests" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:orientation="vertical" />
-    </LinearLayout>
+    <include android:id="@+id/cardMovieRequest" layout="@layout/view_movie_request_card"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp" android:layout_marginTop="14dp" />
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvMoviesGrid" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:layout_marginTop="14dp" android:clipToPadding="false" android:paddingHorizontal="12dp" />
     <TextView android:id="@+id/tvEmptyMovies" android:layout_width="match_parent" android:layout_height="wrap_content"

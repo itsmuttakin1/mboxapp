@@ -45,6 +45,7 @@ class SearchFragment : Fragment() {
     private lateinit var app: MBoxApplication
     private val queryFlow = MutableStateFlow("")
     private val tabFlow = MutableStateFlow("movie")
+    private var movieRequestCard: MovieRequestCard? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -112,6 +113,10 @@ class SearchFragment : Fragment() {
                 }
                 .show()
         }
+
+        // Same Request Movie / Anime card as the Movies tab.
+        movieRequestCard = MovieRequestCard(this, app, binding.cardMovieRequest)
+            .also { it.setup() }
 
         binding.etGlobalSearch.doAfterTextChanged {
             queryFlow.value = it?.toString().orEmpty().trim()
@@ -316,6 +321,8 @@ class SearchFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        movieRequestCard?.stop()
+        movieRequestCard = null
         super.onDestroyView()
         _binding = null
     }

@@ -30,6 +30,10 @@
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvTrendingSearches" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" android:clipToPadding="false" android:paddingHorizontal="11dp" />
 
+            <include android:id="@+id/cardMovieRequest" layout="@layout/view_movie_request_card"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp" android:layout_marginTop="24dp" />
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="26dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="16dp">
                 <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_trending" app:tint="@color/mbox_warning" />
                 <TextView android:id="@+id/tabMovie" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:paddingVertical="8dp" android:text="Movie" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
