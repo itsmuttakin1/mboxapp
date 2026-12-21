@@ -22,6 +22,8 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.mbox.app.MBoxApplication
 import com.mbox.app.R
 import com.mbox.app.databinding.ActivityMainBinding
+import com.mbox.app.repositories.MovieRequestRepository
+import com.mbox.app.repositories.UserNotification
 import com.mbox.app.screens.FavoritesFragment
 import com.mbox.app.screens.HomeFragment
 import com.mbox.app.screens.LiveTvFragment
@@ -46,6 +48,11 @@ class MainActivity : AppCompatActivity() {
     private var currentSection: Section = Section.HOME
     private var lastPromptedUpdateKey: String? = null
 
+    private var movieRequestRepository: MovieRequestRepository? = null
+    private val pendingUserNotifications = ArrayDeque<UserNotification>()
+    private val queuedUserNotificationIds = mutableSetOf<String>()
+    private var showingUserNotification = false
+
     private val requestNotificationPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { /* Permission granted or denied gracefully */ }
@@ -69,6 +76,7 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
         setupPushNotifications()
         observeUserAndAppStatus()
+        observeMovieRequestNotifications()
 
         if (savedInstanceState == null) {
             val openTab = intent.getStringExtra("open_tab")
@@ -282,6 +290,63 @@ class MainActivity : AppCompatActivity() {
                 showRealtimeLocalNotification(latest.title, latest.message)
             }
         }
+    }
+
+    /**
+     * Personal notifications from user_notifications/{uid} (movie request
+     * approved / rejected). Each unread one is shown once as a dialog, in
+     * order, and marked read when dismissed. They also stay in Notices.
+     */
+    private fun observeMovieRequestNotifications() {
+        val user = app.authManager.currentUser() ?: return
+        val repository = MovieRequestRepository(app.firebaseDatabase)
+        movieRequestRepository = repository
+        repository.observeUserNotifications(user.uid) { notifications ->
+            notifications
+                .filter { !it.read && it.id.isNotBlank() && it.id !in queuedUserNotificationIds }
+                .sortedBy { it.createdAt }
+                .forEach { notification ->
+                    queuedUserNotificationIds += notification.id
+                    pendingUserNotifications.addLast(notification)
+                }
+            showNextUserNotification()
+        }
+    }
+
+    private fun showNextUserNotification() {
+        if (showingUserNotification || isFinishing || isDestroyed) return
+        val notification = pendingUserNotifications.firstOrNull() ?: return
+        val user = app.authManager.currentUser() ?: return
+        showingUserNotification = true
+        val movieLine = notification.movieTitle.takeIf { it.isNotBlank() }
+            ?.takeIf { !notification.message.contains(it, ignoreCase = true) }
+            ?.let { "\n\n🎬 $it" }
+            .orEmpty()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(notification.title.ifBlank { "M BOX Notification" })
+            .setMessage(notification.message + movieLine)
+            .setPositiveButton("OK", null)
+            .setNegativeButton("View Notices") { _, _ ->
+                navigateToSection(Section.NOTICES)
+            }
+            .setOnDismissListener {
+                showingUserNotification = false
+                pendingUserNotifications.removeFirstOrNull()
+                movieRequestRepository?.markNotificationRead(user.uid, notification.id)
+                showNextUserNotification()
+            }
+            .show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        showNextUserNotification()
+    }
+
+    override fun onDestroy() {
+        movieRequestRepository?.stop()
+        movieRequestRepository = null
+        super.onDestroy()
     }
 
     private fun showRealtimeLocalNotification(title: String, body: String) {

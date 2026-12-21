@@ -178,6 +178,31 @@
       }
     },
 
+    "movie_requests": {
+      ".indexOn": ["uid"],
+      ".read": "auth != null && (auth.token.admin === true || auth.uid === '7zyAeVKzPOaYlOo3Q1jAHhyjcpu2' || (query.orderByChild === 'uid' && query.equalTo === auth.uid))",
+      ".write": "auth != null && (auth.token.admin === true || auth.uid === '7zyAeVKzPOaYlOo3Q1jAHhyjcpu2')",
+      "$requestId": {
+        ".read": "auth != null && (auth.token.admin === true || auth.uid === '7zyAeVKzPOaYlOo3Q1jAHhyjcpu2' || data.child('uid').val() === auth.uid)",
+        ".write": "auth != null && ((auth.token.admin === true || auth.uid === '7zyAeVKzPOaYlOo3Q1jAHhyjcpu2') || (!data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending' && !root.child('banned_users').child(auth.uid).exists()))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['title', 'type', 'uid', 'userName', 'userEmail', 'status', 'createdAt', 'updatedAt']) && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 120 && (newData.child('type').val() === 'movie' || newData.child('type').val() === 'anime' || newData.child('type').val() === 'series') && newData.child('uid').isString() && newData.child('userName').isString() && newData.child('userName').val().length <= 100 && newData.child('userEmail').isString() && newData.child('userEmail').val().length <= 160 && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved' || newData.child('status').val() === 'rejected') && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber() && (!newData.hasChild('adminNote') || (newData.child('adminNote').isString() && newData.child('adminNote').val().length <= 500)))"
+      }
+    },
+
+    "user_notifications": {
+      ".read": "auth != null && (auth.token.admin === true || auth.uid === '7zyAeVKzPOaYlOo3Q1jAHhyjcpu2')",
+      ".write": "auth != null && (auth.token.admin === true || auth.uid === '7zyAeVKzPOaYlOo3Q1jAHhyjcpu2')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.uid === '7zyAeVKzPOaYlOo3Q1jAHhyjcpu2')",
+        "$notificationId": {
+          ".validate": "!newData.exists() || (newData.hasChildren(['title', 'message', 'type', 'requestId', 'movieTitle', 'createdAt', 'read']) && newData.child('title').isString() && newData.child('title').val().length <= 160 && newData.child('message').isString() && newData.child('message').val().length <= 1000 && (newData.child('type').val() === 'movie_request_approved' || newData.child('type').val() === 'movie_request_rejected') && newData.child('requestId').isString() && newData.child('movieTitle').isString() && newData.child('movieTitle').val().length <= 120 && newData.child('createdAt').isNumber() && newData.child('read').isBoolean())",
+          "read": {
+            ".write": "auth != null && auth.uid === $uid && newData.isBoolean()"
+          }
+        }
+      }
+    },
+
     "user_submitted_playlists": {
       ".read": "auth != null && (auth.token.admin === true || auth.uid === '7zyAeVKzPOaYlOo3Q1jAHhyjcpu2')",
       ".write": "auth != null && (auth.token.admin === true || auth.uid === '7zyAeVKzPOaYlOo3Q1jAHhyjcpu2')",
